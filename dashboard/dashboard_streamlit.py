@@ -228,16 +228,18 @@ def processar_pacote(pacote: bytearray):
     musica_id = pacote[2] & 0x3F
     acertos = pacote[3]
     erros = pacote[4]
-    score = pacote[5]
-    if (acertos == 0 and erros == 0) or score > 100 or musica_id >= len(NOMES_MUSICAS):
+    score_pacote = pacote[5]
+    if (acertos == 0 and erros == 0) or score_pacote > 100 or musica_id >= len(NOMES_MUSICAS):
         return None
+    total = acertos + erros
+    score = (acertos * 100) // total
     return {
         "musica_id": musica_id,
         "musica": nome_musica(musica_id),
         "acertos": acertos,
         "erros": erros,
         "score": score,
-        "total": acertos + erros,
+        "total": total,
         "classificacao": classificar_desempenho(score),
     }
 

@@ -824,11 +824,11 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
   check(CountSustainedVoices(60) == 0 && CountSustainedVoices(61) > 0,
         "OIT_HOLD_CS4", "Ativar sustenido nao desligou nota 60 ou nao ligou 61");
 
-  // Sobe oitava com tecla segurada -> deve desligar 61 e ligar 73 (Do#5)
+  // Sobe oitava com tecla segurada -> trava oitava e mantem 61 (Do#4)
   PressControlBtn(fpga->btn_oitava_up_n);
   WaitUartAndAudioIdle(2);
-  check(CountSustainedVoices(61) == 0 && CountSustainedVoices(73) > 0,
-        "OIT_HOLD_CS5", "Subir oitava nao desligou nota 61 ou nao ligou 73");
+  check(CountSustainedVoices(61) > 0 && CountSustainedVoices(73) == 0,
+        "OIT_HOLD_CS5", "Oitava deveria permanecer travada em 61 enquanto tecla segurada");
 
   // Desce oitava de volta para 4 e desliga sustenido -> volta para 60 (Do4)
   PressControlBtn(fpga->btn_oitava_down_n);

@@ -412,6 +412,7 @@ private:
   uint32_t r_timer_display_vol_;
   uint8_t r_sel_musica_;
   uint8_t r_oitava_livre_;
+  uint8_t r_oitava_travada_;
   uint8_t r_nota_tocada_;
   uint8_t r_botoes_ant_;
   uint16_t r_endereco_ram_;
@@ -542,6 +543,7 @@ private:
     r_timer_display_vol_ = 0;
     r_sel_musica_ = 0;
     r_oitava_livre_ = 4;
+    r_oitava_travada_ = 4;
     r_nota_tocada_ = 0;
     r_botoes_ant_ = 0;
 
@@ -862,10 +864,12 @@ private:
     uint8_t s_ativo_apre_demo =
         (w_fsm_modo_ativo_ == 1 || w_fsm_modo_ativo_ == 3) ? 1U : 0U;
 
+    uint8_t s_oitava_selecionada = w_tem_nota_ ? r_oitava_travada_ : r_oitava_livre_;
+
     if (w_fsm_modo_ativo_ == 3)
     {
       w_oitava_atual_ =
-          (w_nota_esperada_ != 0U) ? w_oitava_esperada_ : r_oitava_livre_;
+          (w_nota_esperada_ != 0U) ? w_oitava_esperada_ : s_oitava_selecionada;
       w_sustenido_atual_ =
           (w_nota_esperada_ != 0U) ? w_sustenido_esperado_ : db_sustenido_.out;
     }
@@ -876,7 +880,7 @@ private:
     }
     else
     {
-      w_oitava_atual_ = r_oitava_livre_;
+      w_oitava_atual_ = s_oitava_selecionada;
       w_sustenido_atual_ = db_sustenido_.out;
     }
 
@@ -1959,6 +1963,8 @@ private:
     r_estado_vol_ = next_estado_vol;
     r_timer_display_vol_ = next_timer_vol;
     r_sel_musica_ = next_sel_musica;
+    if (!w_tem_nota_)
+      r_oitava_travada_ = r_oitava_livre_;
     r_oitava_livre_ = next_oitava_livre;
     r_botoes_ant_ = next_botoes_ant;
     r_nota_tocada_ = next_nota_tocada;

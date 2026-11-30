@@ -27,51 +27,64 @@ if _TESTS_DIR not in sys.path:
 from run_cosim_tests import build_cosim_binaries
 
 
-SONG_NAMES = [
-    "00: Axel F",
-    "01: Bad Romance",
-    "02: Beat It",
-    "03: Careless Whisper",
-    "04: Clair de Lune",
-    "05: Clocks",
-    "06: Do Re Mi Fa",
-    "07: Epitafio",
-    "08: Fukashigi No Carte",
-    "09: Fur Elise",
-    "10: Golden",
-    "11: Golden Wind",
-    "12: Harry Potter",
-    "13: Head Over Heels",
-    "14: Hey Jude",
-    "15: Homem Aranha 1900",
-    "16: Imperial March",
-    "17: Interestelar",
-    "18: Jump Up Super Star",
-    "19: Korobeiniki (Tetris)",
-    "20: Lugar Ao Sol",
-    "21: Magnetic",
-    "22: Super Mario Bros",
-    "23: Minecraft (Sweden)",
-    "24: Moonlight Sonata 3mvt",
-    "25: Morning Flower",
-    "26: Never Gonna Give You Up",
-    "27: New Donk City",
-    "28: Numb",
-    "29: Pink Panther",
-    "30: Radio Ga Ga",
-    "31: Sadness And Sorrow",
-    "32: Super Idol",
-    "33: Susanne",
-    "34: Sweet Child O' Mine",
-    "35: Take On Me",
-    "36: Trem Das Onze",
-    "37: Undertale (Megalovania)",
-    "38: We Are Number One",
-    "39: When Love Takes Over",
-    "40: Wii Sports",
-    "41: Zelda (Lost Woods)",
-    "42: [RAM] Gravacao do Usuario",
+_BASE_SONG_NAMES = sorted(
+    [
+        "Africa",
+        "AnotherMedium",
+        "AxelF",
+        "BadGuy",
+        "BadRomance",
+        "BeatIt",
+        "CarelessWhisper",
+        "Clair_de_Lune_melodia",
+        "Clocks",
+        "CrabRave",
+        "DancingQueen",
+        "DjGotUsFallingInLove",
+        "Dynamite",
+        "FlightOfBumblebee",
+        "FukashigiNoCarte",
+        "Golden",
+        "GoldenWind",
+        "HarryPotter",
+        "HeadOverHeels",
+        "HeyJude",
+        "Hysteria",
+        "Korobeiniki",
+        "LTheme",
+        "Magnetic",
+        "Mario",
+        "Megalovania",
+        "MorningFlower",
+        "MoonlightSonata3Mvt",
+        "MyCastleTown",
+        "NeverGonnaGiveYouUp",
+        "Numb",
+        "PinkPanther",
+        "Pirates",
+        "SadnessAndSorrow",
+        "ShopUndertale",
+        "Sonic",
+        "Spiderman",
+        "Sweden",
+        "SweetChildOMine",
+        "TakeOnMe",
+        "Thomas",
+        "Thunderstruck",
+        "WeAreNumber",
+        "WhenLoveTakesOver",
+        "WiiSports",
+        "YMCA",
+        "ZeldaLostWoods",
+    ],
+    key=str.casefold,
+)
+
+SONG_NAMES = [f"{idx:02d}: {name}" for idx, name in enumerate(_BASE_SONG_NAMES)] + [
+    f"{len(_BASE_SONG_NAMES):02d}: [RAM] Gravacao do Usuario"
 ]
+
+RAM_SONG_INDEX = len(_BASE_SONG_NAMES)  # 47
 
 MODE_NAMES = {
     0: "Modo 0: Livre",
@@ -387,11 +400,11 @@ def run_self_test(repo_root: Path) -> int:
   pulse_btn(modo_n=0)  # 2 -> 3
   assert status.modo_ativo == 3
 
-  for _ in range(43):
-    if status.sel_musica == 42:
+  for _ in range(len(SONG_NAMES)):
+    if status.sel_musica == RAM_SONG_INDEX:
       break
     pulse_btn(mus_n=0)
-  assert status.sel_musica == 42, "Nao selecionou slot 42 (RAM) no Modo 3"
+  assert status.sel_musica == RAM_SONG_INDEX, f"Nao selecionou slot {RAM_SONG_INDEX} (RAM) no Modo 3"
 
   note_on_before = status.midi_note_on_count
   saw_c4 = False
@@ -517,7 +530,7 @@ def launch_gui(
   status_col.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
   mode_info_var = tk.StringVar(value="Modo 0: Livre")
-  song_info_var = tk.StringVar(value="00: Axel F")
+  song_info_var = tk.StringVar(value=SONG_NAMES[0])
   detail_info_var = tk.StringVar(value="Oitava: 4 | Volume: 100% | Endereco: 0")
 
   tk.Label(

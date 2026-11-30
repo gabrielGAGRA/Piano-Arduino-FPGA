@@ -12,54 +12,58 @@ import streamlit as st
 HISTORICO_PATH = os.path.join(os.path.dirname(__file__), "historico_dashboard.json")
 MAX_HISTORICO_POR_MUSICA = 10
 
-NOMES_MUSICAS = [
-    "Axel F",
-    "Bad Romance",
-    "Beat It",
-    "Careless Whisper",
-    "Clair de Lune",
-    "Clocks",
-    "Do Re Mi Fa",
-    "Epitafio",
-    "Fukashigi No Carte",
-    "Fur Elise",
-    "Golden",
-    "Golden Wind",
-    "Harry Potter",
-    "Head Over Heels",
-    "Hey Jude",
-    "Homem Aranha 1900",
-    "Imperial March",
-    "Interestelar",
-    "Jump Up Super Star",
-    "Korobeiniki (Tetris)",
-    "Lugar Ao Sol",
-    "Magnetic",
-    "Mario Bros",
-    "Minecraft (Sweden)",
-    "Moonlight Sonata (3rd Mov)",
-    "Morning Flower",
-    "Never Gonna Give You Up",
-    "New Donk City",
-    "Numb",
-    "Pink Panther",
-    "Radio Ga Ga",
-    "Sadness And Sorrow",
-    "Super Idol",
-    "Susanne",
-    "Sweet Child O Mine",
-    "Take On Me",
-    "Trem Das Onze",
-    "Undertale (Megalovania)",
-    "We Are Number One",
-    "When Love Takes Over",
-    "Wii Sports",
-    "Zelda (Lost Woods)",
-    "Musica Gravada pelo Usuario",
-]
-
-RANK_OPTIONS = ["Rank S", "Rank A", "Rank B", "Rank C", "Rank D"]
-RANK_BADGE_COLORS = ["green", "blue", "yellow", "orange", "red"]
+NOMES_MUSICAS = sorted(
+    [
+        "Africa",
+        "AnotherMedium",
+        "AxelF",
+        "BadGuy",
+        "CarelessWhisper",
+        "CrabRave",
+        "DancingQueen",
+        "DjGotUsFallingInLove",
+        "FlightOfBumblebee",
+        "FukashigiNoCarte",
+        "Golden",
+        "GoldenWind",
+        "HarryPotter",
+        "HeadOverHeels",
+        "HeyJude",
+        "Hysteria",
+        "Korobeiniki",
+        "LTheme",
+        "Magnetic",
+        "Megalovania",
+        "MyCastleTown",
+        "NeverGonnaGiveYouUp",
+        "Numb",
+        "Pirates",
+        "SadnessAndSorrow",
+        "ShopUndertale",
+        "Sonic",
+        "SweetChildOMine",
+        "TakeOnMe",
+        "Thomas",
+        "WeAreNumber",
+        "WhenLoveTakesOver",
+        "YMCA",
+        "BadRomance",
+        "BeatIt",
+        "Clair_de_Lune_melodia",
+        "Clocks",
+        "Dynamite",
+        "Mario",
+        "MoonlightSonata3Mvt",
+        "MorningFlower",
+        "PinkPanther",
+        "Spiderman",
+        "Sweden",
+        "Thunderstruck",
+        "WiiSports",
+        "ZeldaLostWoods",
+    ],
+    key=str.casefold,
+)
 
 
 def calcular_estatisticas_musica(execucoes: list) -> dict:
@@ -307,21 +311,12 @@ def encerrar_conexao_serial():
 
 
 def demo_resultados():
+    id_africa = NOMES_MUSICAS.index("Africa")
+    id_clair = NOMES_MUSICAS.index("Clair_de_Lune_melodia")
     return [
         {
-            "timestamp": "2026-04-12 14:10:00",
-            "musica_id": 6,
-            "musica": "Do Re Mi Fa",
-            "acertos": 6,
-            "erros": 2,
-            "score": 75,
-            "total": 8,
-            "classificacao": classificar_desempenho(75),
-        },
-        {
-            "timestamp": "2026-04-12 14:14:00",
-            "musica_id": 6,
-            "musica": "Do Re Mi Fa",
+            "musica_id": id_africa,
+            "musica": nome_musica(id_africa),
             "acertos": 7,
             "erros": 1,
             "score": 87,
@@ -359,406 +354,170 @@ def demo_resultados():
             "classificacao": classificar_desempenho(88),
         },
         {
-            "timestamp": "2026-04-12 14:38:00",
-            "musica_id": 4,
-            "musica": "Clair de Lune",
-            "acertos": 43,
-            "erros": 2,
-            "score": 95,
+            "musica_id": id_clair,
+            "musica": nome_musica(id_clair),
+            "acertos": 42,
+            "erros": 3,
+            "score": 93,
             "total": 45,
             "classificacao": classificar_desempenho(95),
         },
     ]
 
 
-def rank_info(score: int) -> tuple[str, str]:
-    if score >= 95:
-        return "Rank S", "green"
-    if score >= 85:
-        return "Rank A", "blue"
-    if score >= 70:
-        return "Rank B", "yellow"
-    if score >= 50:
-        return "Rank C", "orange"
-    return "Rank D", "red"
-
-
-def build_score_gauge_spec(score: int, is_dark: bool) -> dict:
-    """Build a calm, high-contrast ECharts arc gauge for the live performance showcase."""
-    if score >= 95:
-        accent = "#4FB89C" if is_dark else "#1F6E58"
-    elif score >= 85:
-        accent = "#6BAAD4" if is_dark else "#245C82"
-    elif score >= 70:
-        accent = "#D9B44A" if is_dark else "#A16207"
-    elif score >= 50:
-        accent = "#E09F5A" if is_dark else "#B45309"
-    else:
-        accent = "#E06C75" if is_dark else "#B43E3E"
-
-    track_color = "#243242" if is_dark else "#DCE7F0"
-    value_color = "#E6EDF3" if is_dark else "#132A3E"
-    muted_color = "#8FA3B5" if is_dark else "#4B6478"
-
-    return {
-        "series": [
-            {
-                "type": "gauge",
-                "startAngle": 205,
-                "endAngle": -25,
-                "min": 0,
-                "max": 100,
-                "splitNumber": 4,
-                "radius": "92%",
-                "center": ["50%", "56%"],
-                "progress": {
-                    "show": True,
-                    "roundCap": True,
-                    "width": 16,
-                    "itemStyle": {"color": accent},
-                },
-                "pointer": {"show": False},
-                "axisLine": {
-                    "roundCap": True,
-                    "lineStyle": {"width": 16, "color": [[1, track_color]]},
-                },
-                "axisTick": {"show": False},
-                "splitLine": {
-                    "length": 6,
-                    "distance": 6,
-                    "lineStyle": {"width": 1.5, "color": track_color},
-                },
-                "axisLabel": {
-                    "distance": 16,
-                    "color": muted_color,
-                    "fontSize": 11,
-                },
-                "title": {
-                    "offsetCenter": [0, "24%"],
-                    "fontSize": 13,
-                    "color": muted_color,
-                },
-                "detail": {
-                    "valueAnimation": True,
-                    "offsetCenter": [0, "-4%"],
-                    "fontSize": 34,
-                    "fontWeight": 700,
-                    "color": value_color,
-                    "formatter": "{value}%",
-                },
-                "data": [{"value": int(score), "name": "Aproveitamento"}],
-            }
-        ]
-    }
-
-
-def build_evolution_chart_spec(df_evolucao: pd.DataFrame) -> dict:
-    """Build an ECharts bar + trend line chart backed by dataset.source."""
-    return {
-        "dataset": {"source": df_evolucao},
-        "legend": {"top": 0},
-        "tooltip": {"trigger": "axis"},
-        "grid": {"left": 44, "right": 20, "top": 40, "bottom": 36},
-        "xAxis": {"type": "category"},
-        "yAxis": {"type": "value", "min": 0, "max": 100, "axisLabel": {"formatter": "{value}%"}},
-        "series": [
-            {
-                "type": "bar",
-                "name": "Aproveitamento (%)",
-                "encode": {"x": "Execução", "y": "Score (%)", "tooltip": ["Data e hora", "Score (%)", "Acertos", "Erros"]},
-                "barMaxWidth": 38,
-                "itemStyle": {"borderRadius": [6, 6, 0, 0]},
-            },
-            {
-                "type": "line",
-                "name": "Tendência",
-                "encode": {"x": "Execução", "y": "Score (%)"},
-                "smooth": True,
-                "symbolSize": 7,
-            },
-        ],
-    }
-
-
-def build_repertoire_chart_spec(df_repertorio: pd.DataFrame) -> dict:
-    """Build a horizontal ECharts comparison chart across practiced songs."""
-    return {
-        "dataset": {"source": df_repertorio},
-        "legend": {"top": 0},
-        "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
-        "grid": {"left": 160, "right": 28, "top": 38, "bottom": 30},
-        "xAxis": {"type": "value", "min": 0, "max": 100, "axisLabel": {"formatter": "{value}%"}},
-        "yAxis": {"type": "category", "inverse": True},
-        "series": [
-            {
-                "type": "bar",
-                "name": "Média (%)",
-                "encode": {"x": "Média (%)", "y": "Música", "tooltip": ["Execuções", "Média (%)", "Melhor (%)"]},
-                "barMaxWidth": 22,
-                "itemStyle": {"borderRadius": [0, 6, 6, 0]},
-            },
-            {
-                "type": "bar",
-                "name": "Melhor (%)",
-                "encode": {"x": "Melhor (%)", "y": "Música"},
-                "barMaxWidth": 22,
-                "itemStyle": {"borderRadius": [0, 6, 6, 0]},
-            },
-        ],
-    }
-
-
-def init_session_state():
-    defaults = {
-        "historico_por_musica": carregar_historico_disco(),
-        "ultimo_resultado": None,
-        "porta": "",
-        "baud": 115200,
-        "conectado": False,
-        "thread": None,
-        "stop_event": None,
-        "fila": None,
-    }
-    for key, value in defaults.items():
-        if key not in st.session_state:
-            st.session_state[key] = value
-
-
-def processar_fila_serial() -> bool:
-    """Drain queued UART packets and return True if connection status changed."""
-    mudou_status = False
-    if st.session_state.fila is not None:
-        while not st.session_state.fila.empty():
-            dado = st.session_state.fila.get()
-            if "erro" in dado:
-                st.error(dado["erro"], icon=":material/error:")
-                encerrar_conexao_serial()
-                mudou_status = True
-            else:
-                res = registrar_execucao(dado, st.session_state.historico_por_musica)
-                st.session_state.ultimo_resultado = res
-        if not st.session_state.conectado:
-            st.session_state.fila = None
-
-    if st.session_state.conectado and (st.session_state.thread is None or not st.session_state.thread.is_alive()):
-        encerrar_conexao_serial()
-        st.session_state.fila = None
-        mudou_status = True
-
-    return mudou_status
-
-
-def render_live_showcase(ultimo: dict | None, historico_por_musica: dict):
-    if ultimo is None:
-        with st.container(border=True):
-            st.info(
-                "Conecte o Piano FPGA pela barra lateral ou carregue a demonstração para acompanhar os resultados em tempo real.",
-                icon=":material/piano:",
-                title="Aguardando primeira execução",
-            )
-        return
-
-    score = min(max(int(ultimo.get("score", 0)), 0), 100)
-    rank_label, rank_color = rank_info(score)
-    musica_id = str(ultimo.get("musica_id", 0))
-    stats_musica = calcular_estatisticas_musica(historico_por_musica.get(musica_id, []))
-    is_dark = st.context.theme.type == "dark"
-
-    with st.container(border=True):
-        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
-            with st.container(gap=None):
-                st.subheader(ultimo["musica"], icon=":material/music_note:")
-                st.caption(f"Última execução registrada em {ultimo.get('timestamp', '-')}")
-            st.badge(rank_label, icon=":material/award_star:", color=rank_color)
-
-        col_gauge, col_details = st.columns([1.0, 1.35], vertical_alignment="center", gap="large")
-        with col_gauge:
-            st.echarts_chart(
-                build_score_gauge_spec(score, is_dark),
-                height=255,
-                key="live_score_gauge",
-                alt=f"Medidor circular de aproveitamento da execução de {ultimo['musica']}: {score}%, {rank_label}",
-            )
-
-        with col_details:
-            if stats_musica["total_execucoes"] > 1:
-                diff_media = round(score - stats_musica["media_score"], 1)
-                delta_media = 0 if diff_media == 0 else f"{diff_media:+.1f}%"
-                desc_media = "vs. média da música"
-            else:
-                delta_media = 0
-                desc_media = "primeira execução"
-
-            with st.grid(2, gap="small"):
-                st.metric(
-                    "Acertos",
-                    ultimo["acertos"],
-                    icon=":material/check_circle:",
-                    border=True,
-                    height="stretch",
-                )
-                st.metric(
-                    "Erros",
-                    ultimo["erros"],
-                    icon=":material/cancel:",
-                    border=True,
-                    height="stretch",
-                )
-                st.metric(
-                    "Total de notas",
-                    ultimo["total"],
-                    icon=":material/library_music:",
-                    border=True,
-                    height="stretch",
-                )
-                st.metric(
-                    "Média da música",
-                    f"{stats_musica['media_score']}%",
-                    delta=delta_media,
-                    delta_description=desc_media,
-                    icon=":material/trending_up:",
-                    border=True,
-                    height="stretch",
-                )
-
-            st.caption(f"Avaliação pedagógica: {ultimo['classificacao']}")
-
-
-def render_song_history_section(historico_por_musica: dict, ultimo_resultado: dict | None):
-    musicas_com_historico = [int(k) for k, v in historico_por_musica.items() if v]
-    if not musicas_com_historico:
-        st.caption("Nenhum histórico registrado ainda. Execute uma música no Piano FPGA ou carregue a demonstração na barra lateral.")
-        return
-
-    opcoes_musica = sorted(musicas_com_historico)
-    idx_default = 0
-    if ultimo_resultado is not None:
-        ultimo_id = ultimo_resultado.get("musica_id")
-        if ultimo_id in opcoes_musica:
-            idx_default = opcoes_musica.index(ultimo_id)
-
-    musica_sel_id = st.selectbox(
-        "Selecione a música para analisar",
-        opcoes_musica,
-        index=idx_default,
-        key="musica_selecionada",
-        format_func=lambda mid: f"{mid:02d} — {nome_musica(mid)} ({len(historico_por_musica[str(mid)])} execuções)",
+def aplicar_tema_personalizado():
+    puzzle_svg = (
+        "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'>"
+        "<g fill='none' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M26 26 h18 a6 6 0 1 1 12 0 h18 v18 a6 6 0 1 1 0 12 v18 h-18 a6 6 0 1 0 -12 0 h-18 v-18 a6 6 0 1 0 0 -12 z' "
+        "fill='#5FA8D3' fill-opacity='0.065' stroke='#5FA8D3' stroke-opacity='0.14'/>"
+        "<path d='M132 34 h16 a5.5 5.5 0 1 0 11 0 h16 v16 a5.5 5.5 0 1 1 0 11 v16 h-16 a5.5 5.5 0 1 1 -11 0 h-16 v-16 a5.5 5.5 0 1 0 0 -11 z' "
+        "fill='#62B6CB' fill-opacity='0.055' stroke='#62B6CB' stroke-opacity='0.13' transform='rotate(14 153 55)'/>"
+        "<path d='M36 136 h16 a5.5 5.5 0 1 1 11 0 h16 v16 a5.5 5.5 0 1 0 0 11 v16 h-16 a5.5 5.5 0 1 0 -11 0 h-16 v-16 a5.5 5.5 0 1 1 0 -11 z' "
+        "fill='#F4A261' fill-opacity='0.05' stroke='#F4A261' stroke-opacity='0.11' transform='rotate(-12 57 157)'/>"
+        "<path d='M134 134 h18 a6 6 0 1 0 12 0 h18 v18 a6 6 0 1 1 0 12 v18 h-18 a6 6 0 1 1 -12 0 h-18 v-18 a6 6 0 1 0 0 -12 z' "
+        "fill='#4EA8DE' fill-opacity='0.06' stroke='#4EA8DE' stroke-opacity='0.13' transform='rotate(8 158 158)'/>"
+        "</g>"
+        "</svg>"
     )
+    puzzle_uri = "data:image/svg+xml;utf8," + puzzle_svg.replace("#", "%23").replace(" ", "%20")
 
-    lista_execucoes = historico_por_musica.get(str(musica_sel_id), [])
-    if not lista_execucoes:
-        return
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-color: #EFF7FD;
+            background-image:
+                url("{puzzle_uri}"),
+                linear-gradient(160deg, #F4FAFF 0%, #E7F3FC 55%, #EEF8FA 100%);
+            background-repeat: repeat, no-repeat;
+            background-size: 220px 220px, cover;
+            color: #1B3A4B;
+        }}
 
-    stats_musica = calcular_estatisticas_musica(lista_execucoes)
-    execucoes_cronologicas = list(reversed(lista_execucoes))
-    scores_cronologicos = [int(item.get("score", 0)) for item in execucoes_cronologicas]
+        [data-testid="stHeader"] {{
+            background: rgba(239, 247, 253, 0.72);
+            backdrop-filter: blur(8px);
+        }}
 
-    tendencia = stats_musica["tendencia"]
-    if len(lista_execucoes) > 1:
-        delta_tendencia = 0 if tendencia == 0 else f"{tendencia:+.1f}%"
-        desc_tendencia = "vs. média anterior"
-    else:
-        delta_tendencia = 0
-        desc_tendencia = "primeira execução"
+        [data-testid="stSidebar"] {{
+            background: linear-gradient(180deg, #E1F0FA 0%, #EDF6FC 100%);
+            border-right: 1px solid #C8E1F2;
+        }}
 
-    with st.grid(4, gap="medium"):
-        st.metric(
-            "Execuções na janela",
-            stats_musica["total_execucoes"],
-            delta=0,
-            delta_description=f"máximo de {MAX_HISTORICO_POR_MUSICA}",
-            chart_data=scores_cronologicos if len(scores_cronologicos) >= 2 else None,
-            chart_type="bar",
-            icon=":material/history:",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Média da música",
-            f"{stats_musica['media_score']}%",
-            delta=delta_tendencia,
-            delta_description=desc_tendencia,
-            chart_data=scores_cronologicos if len(scores_cronologicos) >= 2 else None,
-            chart_type="area",
-            icon=":material/analytics:",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Melhor aproveitamento",
-            f"{stats_musica['melhor_score']}%",
-            delta=0,
-            delta_description=rank_info(stats_musica["melhor_score"])[0],
-            icon=":material/trophy:",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Taxa de acerto",
-            f"{stats_musica['taxa_acerto_media']}%",
-            delta=0,
-            delta_description=f"{stats_musica['total_acertos']} acertos / {stats_musica['total_erros']} erros",
-            icon=":material/check_circle:",
-            border=True,
-            height="stretch",
-        )
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3,
+        .stApp h1, .stApp h2, .stApp h3 {{
+            color: #163A52;
+        }}
 
-    df_evolucao = pd.DataFrame(
-        [
-            {
-                "Execução": f"#{idx + 1}",
-                "Data e hora": item.get("timestamp", "-"),
-                "Score (%)": int(item.get("score", 0)),
-                "Acertos": int(item.get("acertos", 0)),
-                "Erros": int(item.get("erros", 0)),
-            }
-            for idx, item in enumerate(execucoes_cronologicas)
-        ]
-    )
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] p,
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        .stApp [data-testid="stWidgetLabel"] p,
+        .stApp [data-testid="stCaptionContainer"] {{
+            color: #244961 !important;
+        }}
 
-    with st.container(border=True):
-        st.markdown(f"**Evolução recente — {nome_musica(musica_sel_id)}**")
-        st.echarts_chart(
-            build_evolution_chart_spec(df_evolucao),
-            height=290,
-            key="song_evolution_chart",
-            alt=f"Evolução do aproveitamento nas últimas {len(df_evolucao)} execuções de {nome_musica(musica_sel_id)}",
-        )
+        .hero-card {{
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(227, 242, 253, 0.92) 100%);
+            border: 1px solid #C5E0F5;
+            border-left: 6px solid #4EA8DE;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 20px rgba(78, 168, 222, 0.10);
+        }}
 
-    tabela_df = pd.DataFrame(
-        [
-            {
-                "#": idx + 1,
-                "Data e hora": item.get("timestamp", "-"),
-                "Acertos": int(item.get("acertos", 0)),
-                "Erros": int(item.get("erros", 0)),
-                "Score": int(item.get("score", 0)),
-                "Rank": [rank_info(int(item.get("score", 0)))[0]],
-                "Avaliação": item.get("classificacao", classificar_desempenho(int(item.get("score", 0)))),
-            }
-            for idx, item in enumerate(lista_execucoes)
-        ]
-    )
+        .hero-title {{
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #153B54;
+            margin: 0 0 0.25rem 0;
+            letter-spacing: -0.01em;
+        }}
 
-    st.dataframe(
-        tabela_df,
-        hide_index=True,
-        width="stretch",
-        key="df_historico_musica",
-        alt=f"Histórico das últimas execuções de {nome_musica(musica_sel_id)}",
-        column_config={
-            "#": st.column_config.NumberColumn("#", format="%d", width="small"),
-            "Data e hora": st.column_config.TextColumn("Data e hora"),
-            "Acertos": st.column_config.NumberColumn("Acertos", format="%d"),
-            "Erros": st.column_config.NumberColumn("Erros", format="%d"),
-            "Score": st.column_config.ProgressColumn("Aproveitamento", format="%d%%", min_value=0, max_value=100),
-            "Rank": st.column_config.MultiselectColumn(
-                "Rank",
-                options=RANK_OPTIONS,
-                color=RANK_BADGE_COLORS,
-            ),
-            "Avaliação": st.column_config.TextColumn("Avaliação"),
-        },
+        .hero-subtitle {{
+            font-size: 0.98rem;
+            color: #3D627A;
+            margin: 0;
+        }}
+
+        .status-pill {{
+            display: inline-block;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }}
+
+        .status-online {{
+            background-color: #D8F3DC;
+            color: #1B4332;
+            border: 1px solid #95D5B2;
+        }}
+
+        .status-offline {{
+            background-color: #E3EFF8;
+            color: #3D5A73;
+            border: 1px solid #BDD7EB;
+        }}
+
+        .rank-banner {{
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #CBE2F3;
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
+            margin: 0.5rem 0 0.9rem 0;
+            color: #1B3A4B;
+        }}
+
+        [data-testid="stMetric"] {{
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #CFE3F4;
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            box-shadow: 0 3px 12px rgba(44, 98, 138, 0.06);
+        }}
+
+        [data-testid="stMetricLabel"] {{
+            color: #466B85 !important;
+            font-weight: 600 !important;
+        }}
+
+        [data-testid="stMetricValue"] {{
+            color: #153B54 !important;
+        }}
+
+        .stButton > button {{
+            background-color: #5FA8D3;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }}
+
+        .stButton > button:hover {{
+            background-color: #4895C4;
+            color: #FFFFFF;
+        }}
+
+        [data-testid="stProgress"] > div > div > div > div {{
+            background: linear-gradient(90deg, #5FA8D3 0%, #62B6CB 60%, #2A9D8F 100%);
+        }}
+
+        [data-testid="stDataFrame"] {{
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            padding: 0.25rem;
+            border: 1px solid #CFE3F4;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
 
 
@@ -947,27 +706,115 @@ with st.sidebar:
 
     st.caption(f"Persistência: `{os.path.basename(HISTORICO_PATH)}` (até {MAX_HISTORICO_POR_MUSICA} execuções por música)")
 
+if st.session_state.fila is not None:
+    while not st.session_state.fila.empty():
+        dado = st.session_state.fila.get()
+        if "erro" in dado:
+            st.error(dado["erro"])
+            encerrar_conexao_serial()
+        else:
+            res = registrar_execucao(dado, st.session_state.historico_por_musica)
+            st.session_state.ultimo_resultado = res
+    if not st.session_state.conectado:
+        st.session_state.fila = None
 
-@st.fragment(run_every=0.5 if st.session_state.conectado else None)
-def render_workspace():
-    if processar_fila_serial():
-        st.rerun()
+if st.session_state.ultimo_resultado is not None:
+    ultimo = st.session_state.ultimo_resultado
+    st.subheader(f"Última Execução: {ultimo['musica']}")
 
-    view_mode = st.segmented_control(
-        "Área de visualização",
-        options=["Última execução e música", "Visão geral do repertório"],
-        default="Última execução e música",
-        key="view_mode",
-        label_visibility="collapsed",
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Acertos", ultimo["acertos"])
+    col2.metric("Erros", ultimo["erros"])
+    col3.metric("Score", f"{ultimo['score']}%")
+    col4.metric("Total de Notas", ultimo["total"])
+
+    st.markdown(
+        f"""
+        <div class="rank-banner">
+            <strong>Classificação:</strong> {ultimo['classificacao']}<br/>
+            <strong>Aproveitamento Final:</strong> {ultimo['score']}%
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    active_view = view_mode or "Última execução e música"
+    st.progress(min(max(ultimo["score"], 0), 100) / 100)
+else:
+    st.info("Aguardando dados. Conecte a FPGA ou carregue a demonstração na barra lateral.")
 
-    if active_view == "Última execução e música":
-        render_live_showcase(st.session_state.ultimo_resultado, st.session_state.historico_por_musica)
-        st.subheader("Histórico e evolução por música", icon=":material/analytics:")
-        render_song_history_section(st.session_state.historico_por_musica, st.session_state.ultimo_resultado)
+st.markdown("---")
+st.subheader("Estatísticas e Histórico por Música (Últimas 10 execuções)")
+
+musicas_com_historico = [
+    int(k) for k in st.session_state.historico_por_musica.keys() if st.session_state.historico_por_musica[k]
+]
+
+if musicas_com_historico:
+    stats_gerais = calcular_estatisticas_gerais(st.session_state.historico_por_musica)
+    g1, g2, g3, g4 = st.columns(4)
+    g1.metric("Músicas Praticadas", stats_gerais["musicas_praticadas"])
+    g2.metric("Execuções Salvas", stats_gerais["total_execucoes"])
+    g3.metric("Média Geral", f"{stats_gerais['media_geral']}%")
+    g4.metric("Recorde Geral", f"{stats_gerais['melhor_score_geral']}%")
+
+    opcoes_musica = sorted(musicas_com_historico)
+    idx_default = 0
+    if st.session_state.ultimo_resultado is not None:
+        ultimo_id = st.session_state.ultimo_resultado.get("musica_id")
+        if ultimo_id in opcoes_musica:
+            idx_default = opcoes_musica.index(ultimo_id)
+
+    musica_sel_id = st.selectbox(
+        "Selecione a música para ver estatísticas e histórico:",
+        opcoes_musica,
+        index=idx_default,
+        format_func=lambda mid: f"{mid:02d} - {nome_musica(mid)} ({len(st.session_state.historico_por_musica[str(mid)])} execuções)",
+    )
+
+    lista_execucoes = st.session_state.historico_por_musica.get(str(musica_sel_id), [])
+
+    if lista_execucoes:
+        stats_musica = calcular_estatisticas_musica(lista_execucoes)
+        tendencia = stats_musica["tendencia"]
+        delta_str = f"{tendencia:+.1f}% vs média anterior" if len(lista_execucoes) > 1 else None
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Execuções (máx. 10)", stats_musica["total_execucoes"])
+        m2.metric("Média da Música", f"{stats_musica['media_score']}%", delta=delta_str)
+        m3.metric("Melhor Score", f"{stats_musica['melhor_score']}%")
+        m4.metric("Taxa de Acerto", f"{stats_musica['taxa_acerto_media']}%")
+
+        st.caption(
+            f"Resumo acumulado da janela: {stats_musica['total_acertos']} acertos, "
+            f"{stats_musica['total_erros']} erros | Melhor nível: {stats_musica['melhor_classificacao']}"
+        )
+
+        scores_rev = [item.get("score", 0) for item in reversed(lista_execucoes)]
+        st.caption("Evolução dos scores nas últimas execuções:")
+        st.bar_chart(scores_rev, color="#5FA8D3")
+
+        tabela_df = [
+            {
+                "#": idx + 1,
+                "Data/Hora": item.get("timestamp", "-"),
+                "Música": item.get("musica", nome_musica(musica_sel_id)),
+                "Acertos": item.get("acertos", 0),
+                "Erros": item.get("erros", 0),
+                "Score": f"{item.get('score', 0)}%",
+                "Classificação": item.get("classificacao", classificar_desempenho(item.get("score", 0))),
+            }
+            for idx, item in enumerate(lista_execucoes)
+        ]
+        st.dataframe(tabela_df, width="stretch")
+else:
+    st.caption("Nenhum histórico registrado ainda. Execute uma música no Piano FPGA ou carregue a demo.")
+
+if not portas:
+    st.warning("Nenhuma porta serial detectada no computador.")
+
+if st.session_state.conectado:
+    if st.session_state.thread is None or not st.session_state.thread.is_alive():
+        encerrar_conexao_serial()
+        st.session_state.fila = None
     else:
-        render_repertoire_overview(st.session_state.historico_por_musica)
-
-
-render_workspace()
+        time.sleep(0.5)
+        st.rerun()

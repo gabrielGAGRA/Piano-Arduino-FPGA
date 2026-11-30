@@ -1,0 +1,128 @@
+# Sensory-friendly acoustic slate-blue & sage theme for Piano FPGA
+# Supports light (primary sensory-friendly mode) and dark mode via Settings toggle
+
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "10px"
+buttonRadius = "8px"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "13px"
+codeFontWeight = 400
+headingFontSizes = ["28px", "22px", "18px", "16px", "14px", "12px"]
+headingFontWeights = [700, 600, 600, 600, 500, 500]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 700
+linkUnderline = false
+paddingTop = "1rem"
+paddingBottom = "2.5rem"
+
+[theme.light]
+primaryColor = "#245C82"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF3F7"
+codeBackgroundColor = "#EEF3F7"
+textColor = "#132A3E"
+linkColor = "#245C82"
+borderColor = "#D0DCE6"
+codeTextColor = "#1E3A52"
+greenColor = "#1F6E58"
+redColor = "#B43E3E"
+yellowColor = "#A16207"
+orangeColor = "#B45309"
+blueColor = "#245C82"
+violetColor = "#5B5EA6"
+grayColor = "#4B6478"
+chartCategoricalColors = [
+    "#245C82",
+    "#1F6E58",
+    "#5B5EA6",
+    "#B45309",
+    "#B43E3E",
+    "#2F809E",
+    "#4B6478",
+]
+chartSequentialColors = [
+    "#EFF5F9",
+    "#DCE9F2",
+    "#C2D9EA",
+    "#9FC3DE",
+    "#77A9CE",
+    "#528EBA",
+    "#3775A3",
+    "#245C82",
+    "#1A4665",
+    "#113047",
+]
+dataframeBorderColor = "#D0DCE6"
+dataframeHeaderBackgroundColor = "#E3EDF4"
+dataframeHeaderTextColor = "#132A3E"
+
+[theme.dark]
+primaryColor = "#2E6D99"
+backgroundColor = "#111821"
+secondaryBackgroundColor = "#1A2430"
+codeBackgroundColor = "#1A2430"
+textColor = "#E6EDF3"
+linkColor = "#7BB8E0"
+borderColor = "#2B3948"
+codeTextColor = "#CBD8E3"
+greenColor = "#34A88A"
+redColor = "#E06C75"
+yellowColor = "#D9B44A"
+orangeColor = "#E09F5A"
+blueColor = "#6BAAD4"
+violetColor = "#9C9CE0"
+grayColor = "#8FA3B5"
+chartCategoricalColors = [
+    "#6BAAD4",
+    "#4FB89C",
+    "#9C9CE0",
+    "#E09F5A",
+    "#E06C75",
+    "#70C1D4",
+    "#8FA3B5",
+]
+chartSequentialColors = [
+    "#16222E",
+    "#1C2E3F",
+    "#223D54",
+    "#294D6A",
+    "#326185",
+    "#3E76A1",
+    "#508DBB",
+    "#6BAAD4",
+    "#8EC3E6",
+    "#B7DAF2",
+]
+dataframeBorderColor = "#2B3948"
+dataframeHeaderBackgroundColor = "#1A2430"
+dataframeHeaderTextColor = "#E6EDF3"
+
+[theme.sidebar]
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.light.sidebar]
+backgroundColor = "#EFF5F9"
+secondaryBackgroundColor = "#E3EDF4"
+codeBackgroundColor = "#E3EDF4"
+codeTextColor = "#132A3E"
+textColor = "#132A3E"
+borderColor = "#C9D9E6"
+primaryColor = "#245C82"
+linkColor = "#245C82"
+
+[theme.dark.sidebar]
+backgroundColor = "#0D131B"
+secondaryBackgroundColor = "#1A2430"
+codeBackgroundColor = "#1A2430"
+codeTextColor = "#CBD8E3"
+textColor = "#E6EDF3"
+borderColor = "#2B3948"
+primaryColor = "#2E6D99"
+linkColor = "#7BB8E0"

@@ -47,8 +47,6 @@ module fluxo_dados #(
   output wire        pwm_out,
   output wire [2:0]  oitava_atual,
   output wire        sustenido_atual,
-  output wire        led_oitava_up,
-  output wire        led_oitava_down,
   output wire        hcsr04_trigger,
   output wire [2:0]  out_volume,
   output wire        mostra_vol,
@@ -592,19 +590,8 @@ module fluxo_dados #(
     ((s_nota_esperada != 3'd0) ? s_sustenido_esperado : s_btn_sustenido_db) :
     ((modo_ativo == 2'd1) ? r_sustenido_apre_reg : s_btn_sustenido_db);
 
-  wire s_led_up;
-  wire s_led_down;
-  led_oitava led_oitava_inst (
-    .oitava_certa(s_oitava_esperada),
-    .oitava_atual(s_oitava_livre),
-    .led_up      (s_led_up),
-    .led_down    (s_led_down)
-  );
-
   assign oitava_atual    = s_oitava_atual_uso;
   assign sustenido_atual = s_sustenido_atual_uso;
-  assign led_oitava_up   = (s_ativo_apre_demo && (s_nota_esperada != 3'd0)) ? s_led_up : 1'b0;
-  assign led_oitava_down = (s_ativo_apre_demo && (s_nota_esperada != 3'd0)) ? s_led_down : 1'b0;
 
   codificador_midi codificador_midi_inst (
     .oitava   (s_oitava_atual_uso),

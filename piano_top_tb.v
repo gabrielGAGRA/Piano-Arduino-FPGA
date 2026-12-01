@@ -31,8 +31,6 @@ module piano_top_tb;
   wire       hcsr04_trigger;
   wire [6:0] led_vermelho;
   wire       led_sustenido;
-  wire       led_oitava_up;
-  wire       led_oitava_down;
   wire [6:0] hex5_modo;
   wire [6:0] hex4_oitava;
   wire [6:0] hex3_musica_dezena;
@@ -68,8 +66,6 @@ module piano_top_tb;
     .hcsr04_trigger        (hcsr04_trigger),
     .led_vermelho          (led_vermelho),
     .led_sustenido         (led_sustenido),
-    .led_oitava_up         (led_oitava_up),
-    .led_oitava_down       (led_oitava_down),
     .hex5_modo             (hex5_modo),
     .hex4_oitava           (hex4_oitava),
     .hex3_musica_dezena    (hex3_musica_dezena),

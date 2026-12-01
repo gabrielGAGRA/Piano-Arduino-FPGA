@@ -1,0 +1,640 @@
+{
+  "12": {
+    "musica_id": 12,
+    "musica": "Do Re Mi Fa",
+    "estatisticas": {
+      "total_execucoes": 5,
+      "media_score": 82.2,
+      "melhor_score": 100,
+      "pior_score": 62,
+      "ultimo_score": 100,
+      "tendencia": 22.2,
+      "total_acertos": 33,
+      "total_erros": 7,
+      "taxa_acerto_media": 82.5,
+      "melhor_classificacao": "Virtuoso! Execução perfeita",
+      "media_ritmo": 76.8,
+      "melhor_ritmo": 96,
+      "ultimo_ritmo": 96,
+      "tendencia_ritmo": 24.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-28 20:15:00",
+        "musica_id": 12,
+        "musica": "Do Re Mi Fa",
+        "acertos": 8,
+        "erros": 0,
+        "score": 100,
+        "score_ritmo": 96,
+        "total": 8,
+        "classificacao": "Virtuoso! Execução perfeita"
+      },
+      {
+        "timestamp": "2026-11-26 19:20:00",
+        "musica_id": 12,
+        "musica": "Do Re Mi Fa",
+        "acertos": 7,
+        "erros": 1,
+        "score": 87,
+        "score_ritmo": 89,
+        "total": 8,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-25 18:02:00",
+        "musica_id": 12,
+        "musica": "Do Re Mi Fa",
+        "acertos": 7,
+        "erros": 1,
+        "score": 87,
+        "score_ritmo": 81,
+        "total": 8,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-24 17:15:00",
+        "musica_id": 12,
+        "musica": "Do Re Mi Fa",
+        "acertos": 6,
+        "erros": 2,
+        "score": 75,
+        "score_ritmo": 66,
+        "total": 8,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-24 17:10:00",
+        "musica_id": 12,
+        "musica": "Do Re Mi Fa",
+        "acertos": 5,
+        "erros": 3,
+        "score": 62,
+        "score_ritmo": 52,
+        "total": 8,
+        "classificacao": "Satisfatório. Continue praticando"
+      }
+    ]
+  },
+  "7": {
+    "musica_id": 7,
+    "musica": "Clair de Lune",
+    "estatisticas": {
+      "total_execucoes": 6,
+      "media_score": 85.5,
+      "melhor_score": 97,
+      "pior_score": 73,
+      "ultimo_score": 97,
+      "tendencia": 13.8,
+      "total_acertos": 232,
+      "total_erros": 38,
+      "taxa_acerto_media": 85.9,
+      "melhor_classificacao": "Virtuoso! Execução perfeita",
+      "media_ritmo": 79.2,
+      "melhor_ritmo": 94,
+      "ultimo_ritmo": 94,
+      "tendencia_ritmo": 17.8
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 21:30:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 44,
+        "erros": 1,
+        "score": 97,
+        "score_ritmo": 94,
+        "total": 45,
+        "classificacao": "Virtuoso! Execução perfeita"
+      },
+      {
+        "timestamp": "2026-11-29 21:05:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 42,
+        "erros": 3,
+        "score": 93,
+        "score_ritmo": 89,
+        "total": 45,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-28 18:10:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 40,
+        "erros": 5,
+        "score": 88,
+        "score_ritmo": 83,
+        "total": 45,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-27 16:40:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 36,
+        "erros": 9,
+        "score": 80,
+        "score_ritmo": 71,
+        "total": 45,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-26 15:20:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 37,
+        "erros": 8,
+        "score": 82,
+        "score_ritmo": 74,
+        "total": 45,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-25 19:00:00",
+        "musica_id": 7,
+        "musica": "Clair de Lune",
+        "acertos": 33,
+        "erros": 12,
+        "score": 73,
+        "score_ritmo": 64,
+        "total": 45,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "29": {
+    "musica_id": 29,
+    "musica": "Mario Bros",
+    "estatisticas": {
+      "total_execucoes": 5,
+      "media_score": 85.0,
+      "melhor_score": 93,
+      "pior_score": 73,
+      "ultimo_score": 93,
+      "tendencia": 10.0,
+      "total_acertos": 128,
+      "total_erros": 22,
+      "taxa_acerto_media": 85.3,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 62.6,
+      "melhor_ritmo": 72,
+      "ultimo_ritmo": 68,
+      "tendencia_ritmo": 6.8
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 16:00:00",
+        "musica_id": 29,
+        "musica": "Mario Bros",
+        "acertos": 28,
+        "erros": 2,
+        "score": 93,
+        "score_ritmo": 68,
+        "total": 30,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-29 14:45:00",
+        "musica_id": 29,
+        "musica": "Mario Bros",
+        "acertos": 26,
+        "erros": 4,
+        "score": 86,
+        "score_ritmo": 72,
+        "total": 30,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-28 14:30:00",
+        "musica_id": 29,
+        "musica": "Mario Bros",
+        "acertos": 27,
+        "erros": 3,
+        "score": 90,
+        "score_ritmo": 63,
+        "total": 30,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-27 10:18:00",
+        "musica_id": 29,
+        "musica": "Mario Bros",
+        "acertos": 25,
+        "erros": 5,
+        "score": 83,
+        "score_ritmo": 59,
+        "total": 30,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-26 10:12:00",
+        "musica_id": 29,
+        "musica": "Mario Bros",
+        "acertos": 22,
+        "erros": 8,
+        "score": 73,
+        "score_ritmo": 51,
+        "total": 30,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "47": {
+    "musica_id": 47,
+    "musica": "Undertale (Megalovania)",
+    "estatisticas": {
+      "total_execucoes": 8,
+      "media_score": 68.2,
+      "melhor_score": 87,
+      "pior_score": 45,
+      "ultimo_score": 87,
+      "tendencia": 21.4,
+      "total_acertos": 219,
+      "total_erros": 101,
+      "taxa_acerto_media": 68.4,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 58.0,
+      "melhor_ritmo": 80,
+      "ultimo_ritmo": 80,
+      "tendencia_ritmo": 25.1
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-12-01 01:30:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 35,
+        "erros": 5,
+        "score": 87,
+        "score_ritmo": 80,
+        "total": 40,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-29 22:25:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 31,
+        "erros": 9,
+        "score": 77,
+        "score_ritmo": 67,
+        "total": 40,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-28 22:10:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 32,
+        "erros": 8,
+        "score": 80,
+        "score_ritmo": 71,
+        "total": 40,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-27 20:45:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 30,
+        "erros": 10,
+        "score": 75,
+        "score_ritmo": 64,
+        "total": 40,
+        "classificacao": "Bom! Poucos deslizes"
+      },
+      {
+        "timestamp": "2026-11-26 21:15:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 25,
+        "erros": 15,
+        "score": 62,
+        "score_ritmo": 50,
+        "total": 40,
+        "classificacao": "Satisfatório. Continue praticando"
+      },
+      {
+        "timestamp": "2026-11-25 21:00:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 26,
+        "erros": 14,
+        "score": 65,
+        "score_ritmo": 53,
+        "total": 40,
+        "classificacao": "Satisfatório. Continue praticando"
+      },
+      {
+        "timestamp": "2026-11-24 20:30:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 22,
+        "erros": 18,
+        "score": 55,
+        "score_ritmo": 44,
+        "total": 40,
+        "classificacao": "Satisfatório. Continue praticando"
+      },
+      {
+        "timestamp": "2026-11-23 20:00:00",
+        "musica_id": 47,
+        "musica": "Undertale (Megalovania)",
+        "acertos": 18,
+        "erros": 22,
+        "score": 45,
+        "score_ritmo": 35,
+        "total": 40,
+        "classificacao": "Precisa treinar mais"
+      }
+    ]
+  },
+  "18": {
+    "musica_id": 18,
+    "musica": "Harry Potter",
+    "estatisticas": {
+      "total_execucoes": 3,
+      "media_score": 85.7,
+      "melhor_score": 91,
+      "pior_score": 79,
+      "ultimo_score": 91,
+      "tendencia": 8.0,
+      "total_acertos": 62,
+      "total_erros": 10,
+      "taxa_acerto_media": 86.1,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 81.3,
+      "melhor_ritmo": 88,
+      "ultimo_ritmo": 88,
+      "tendencia_ritmo": 10.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 11:40:00",
+        "musica_id": 18,
+        "musica": "Harry Potter",
+        "acertos": 22,
+        "erros": 2,
+        "score": 91,
+        "score_ritmo": 88,
+        "total": 24,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-28 11:15:00",
+        "musica_id": 18,
+        "musica": "Harry Potter",
+        "acertos": 21,
+        "erros": 3,
+        "score": 87,
+        "score_ritmo": 84,
+        "total": 24,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-27 11:00:00",
+        "musica_id": 18,
+        "musica": "Harry Potter",
+        "acertos": 19,
+        "erros": 5,
+        "score": 79,
+        "score_ritmo": 72,
+        "total": 24,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "24": {
+    "musica_id": 24,
+    "musica": "Interestelar",
+    "estatisticas": {
+      "total_execucoes": 3,
+      "media_score": 87.3,
+      "melhor_score": 94,
+      "pior_score": 80,
+      "ultimo_score": 94,
+      "tendencia": 10.0,
+      "total_acertos": 95,
+      "total_erros": 13,
+      "taxa_acerto_media": 88.0,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 89.0,
+      "melhor_ritmo": 95,
+      "ultimo_ritmo": 95,
+      "tendencia_ritmo": 9.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 18:20:00",
+        "musica_id": 24,
+        "musica": "Interestelar",
+        "acertos": 34,
+        "erros": 2,
+        "score": 94,
+        "score_ritmo": 95,
+        "total": 36,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-29 15:30:00",
+        "musica_id": 24,
+        "musica": "Interestelar",
+        "acertos": 32,
+        "erros": 4,
+        "score": 88,
+        "score_ritmo": 90,
+        "total": 36,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-28 15:00:00",
+        "musica_id": 24,
+        "musica": "Interestelar",
+        "acertos": 29,
+        "erros": 7,
+        "score": 80,
+        "score_ritmo": 82,
+        "total": 36,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "31": {
+    "musica_id": 31,
+    "musica": "Moonlight Sonata (3rd Mov)",
+    "estatisticas": {
+      "total_execucoes": 3,
+      "media_score": 50.0,
+      "melhor_score": 58,
+      "pior_score": 40,
+      "ultimo_score": 58,
+      "tendencia": 12.0,
+      "total_acertos": 75,
+      "total_erros": 75,
+      "taxa_acerto_media": 50.0,
+      "melhor_classificacao": "Satisfatório. Continue praticando",
+      "media_ritmo": 44.0,
+      "melhor_ritmo": 54,
+      "ultimo_ritmo": 54,
+      "tendencia_ritmo": 15.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 19:50:00",
+        "musica_id": 31,
+        "musica": "Moonlight Sonata (3rd Mov)",
+        "acertos": 29,
+        "erros": 21,
+        "score": 58,
+        "score_ritmo": 54,
+        "total": 50,
+        "classificacao": "Satisfatório. Continue praticando"
+      },
+      {
+        "timestamp": "2026-11-30 09:45:00",
+        "musica_id": 31,
+        "musica": "Moonlight Sonata (3rd Mov)",
+        "acertos": 26,
+        "erros": 24,
+        "score": 52,
+        "score_ritmo": 46,
+        "total": 50,
+        "classificacao": "Satisfatório. Continue praticando"
+      },
+      {
+        "timestamp": "2026-11-29 09:30:00",
+        "musica_id": 31,
+        "musica": "Moonlight Sonata (3rd Mov)",
+        "acertos": 20,
+        "erros": 30,
+        "score": 40,
+        "score_ritmo": 32,
+        "total": 50,
+        "classificacao": "Precisa treinar mais"
+      }
+    ]
+  },
+  "52": {
+    "musica_id": 52,
+    "musica": "Zelda (Lost Woods)",
+    "estatisticas": {
+      "total_execucoes": 2,
+      "media_score": 82.0,
+      "melhor_score": 89,
+      "pior_score": 75,
+      "ultimo_score": 89,
+      "tendencia": 14.0,
+      "total_acertos": 46,
+      "total_erros": 10,
+      "taxa_acerto_media": 82.1,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 78.0,
+      "melhor_ritmo": 86,
+      "ultimo_ritmo": 86,
+      "tendencia_ritmo": 16.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-12-01 00:45:00",
+        "musica_id": 52,
+        "musica": "Zelda (Lost Woods)",
+        "acertos": 25,
+        "erros": 3,
+        "score": 89,
+        "score_ritmo": 86,
+        "total": 28,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-30 13:10:00",
+        "musica_id": 52,
+        "musica": "Zelda (Lost Woods)",
+        "acertos": 21,
+        "erros": 7,
+        "score": 75,
+        "score_ritmo": 70,
+        "total": 28,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "6": {
+    "musica_id": 6,
+    "musica": "Careless Whisper",
+    "estatisticas": {
+      "total_execucoes": 1,
+      "media_score": 75.0,
+      "melhor_score": 75,
+      "pior_score": 75,
+      "ultimo_score": 75,
+      "tendencia": 0.0,
+      "total_acertos": 15,
+      "total_erros": 5,
+      "taxa_acerto_media": 75.0,
+      "melhor_classificacao": "Bom! Poucos deslizes",
+      "media_ritmo": 74.0,
+      "melhor_ritmo": 74,
+      "ultimo_ritmo": 74,
+      "tendencia_ritmo": 0.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 22:10:00",
+        "musica_id": 6,
+        "musica": "Careless Whisper",
+        "acertos": 15,
+        "erros": 5,
+        "score": 75,
+        "score_ritmo": 74,
+        "total": 20,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  },
+  "53": {
+    "musica_id": 53,
+    "musica": "Musica Gravada pelo Usuario",
+    "estatisticas": {
+      "total_execucoes": 2,
+      "media_score": 81.0,
+      "melhor_score": 87,
+      "pior_score": 75,
+      "ultimo_score": 87,
+      "tendencia": 12.0,
+      "total_acertos": 26,
+      "total_erros": 6,
+      "taxa_acerto_media": 81.2,
+      "melhor_classificacao": "Excelente! Ótima precisão",
+      "media_ritmo": 76.0,
+      "melhor_ritmo": 83,
+      "ultimo_ritmo": 83,
+      "tendencia_ritmo": 14.0
+    },
+    "execucoes": [
+      {
+        "timestamp": "2026-11-30 17:55:00",
+        "musica_id": 53,
+        "musica": "Musica Gravada pelo Usuario",
+        "acertos": 14,
+        "erros": 2,
+        "score": 87,
+        "score_ritmo": 83,
+        "total": 16,
+        "classificacao": "Excelente! Ótima precisão"
+      },
+      {
+        "timestamp": "2026-11-29 17:40:00",
+        "musica_id": 53,
+        "musica": "Musica Gravada pelo Usuario",
+        "acertos": 12,
+        "erros": 4,
+        "score": 75,
+        "score_ritmo": 69,
+        "total": 16,
+        "classificacao": "Bom! Poucos deslizes"
+      }
+    ]
+  }
+}

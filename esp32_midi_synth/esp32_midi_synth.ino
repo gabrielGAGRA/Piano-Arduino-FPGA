@@ -2,6 +2,8 @@
 // e saida de audio digital I2S para DAC externo PCM5102A (44.1 kHz, 16-bit,
 // Estereo).
 //
+// Usa bibliotecas já existentes (tsf.h) para simples uso do soundfont.
+//
 // Arquitetura:
 //   - Recebe pacotes MIDI 1.0 de 24 bits (3 bytes) via UART1 em 115200 bps
 //     (8N1) provenientes do FPGA Cyclone V (DE0-CV).
@@ -383,7 +385,7 @@ void setup()
   delay(100);
   EnqueueMidiEvent(0x90, 60, 48); // Note On: Do4 (nota 60), vel 48
   delay(350);
-  EnqueueMidiEvent(0x80, 60, 0);  // Note Off: Do4 (encerra nota de teste sem deixar vozes zumbis)
+  EnqueueMidiEvent(0x80, 60, 0); // Note Off: Do4 (encerra nota de teste sem deixar vozes zumbis)
 }
 
 void loop()

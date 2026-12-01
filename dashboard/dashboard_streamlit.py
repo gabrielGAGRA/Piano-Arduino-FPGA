@@ -2,6 +2,7 @@ from datetime import datetime
 import json
 import os
 import queue
+import re
 import threading
 
 import pandas as pd
@@ -10,7 +11,6 @@ import serial.tools.list_ports
 import streamlit as st
 
 HISTORICO_PATH = os.path.join(os.path.dirname(__file__), "historico_dashboard.json")
-MAX_HISTORICO_POR_MUSICA = 10
 
 NOMES_MUSICAS = [
     "Africa",
@@ -86,9 +86,14 @@ def calcular_estatisticas_musica(execucoes: list) -> dict:
             "total_erros": 0,
             "taxa_acerto_media": 0.0,
             "melhor_classificacao": "-",
+            "media_ritmo": None,
+            "melhor_ritmo": None,
+            "ultimo_ritmo": None,
+            "tendencia_ritmo": 0.0,
         }
 
     scores = [int(item.get("score", 0)) for item in execucoes]
+    ritmo_scores = [int(item["score_ritmo"]) for item in execucoes if item.get("score_ritmo") is not None]
     total_acertos = sum(int(item.get("acertos", 0)) for item in execucoes)
     total_erros = sum(int(item.get("erros", 0)) for item in execucoes)
     total_notas = total_acertos + total_erros
@@ -101,6 +106,21 @@ def calcular_estatisticas_musica(execucoes: list) -> dict:
         tendencia = round(ultimo_score - media_anteriores, 1)
     else:
         tendencia = 0.0
+
+    if ritmo_scores:
+        media_ritmo = round(sum(ritmo_scores) / len(ritmo_scores), 1)
+        melhor_ritmo = max(ritmo_scores)
+        ultimo_ritmo = ritmo_scores[0]
+        if len(ritmo_scores) > 1:
+            media_ritmo_anteriores = sum(ritmo_scores[1:]) / len(ritmo_scores[1:])
+            tendencia_ritmo = round(ultimo_ritmo - media_ritmo_anteriores, 1)
+        else:
+            tendencia_ritmo = 0.0
+    else:
+        media_ritmo = None
+        melhor_ritmo = None
+        ultimo_ritmo = None
+        tendencia_ritmo = 0.0
 
     taxa_acerto = round((total_acertos / total_notas) * 100.0, 1) if total_notas > 0 else 0.0
 
@@ -115,6 +135,10 @@ def calcular_estatisticas_musica(execucoes: list) -> dict:
         "total_erros": total_erros,
         "taxa_acerto_media": taxa_acerto,
         "melhor_classificacao": classificar_desempenho(melhor_score),
+        "media_ritmo": media_ritmo,
+        "melhor_ritmo": melhor_ritmo,
+        "ultimo_ritmo": ultimo_ritmo,
+        "tendencia_ritmo": tendencia_ritmo,
     }
 
 
@@ -154,12 +178,12 @@ def carregar_historico_disco() -> dict:
             normalizado = {}
             for k, v in data.items():
                 if isinstance(v, list):
-                    normalizado[str(k)] = v[:MAX_HISTORICO_POR_MUSICA]
+                    normalizado[str(k)] = v
                 elif isinstance(v, dict) and isinstance(v.get("execucoes"), list):
                     execucoes = v["execucoes"]
                     if len(execucoes) >= 2 and str(execucoes[0].get("timestamp", "")) < str(execucoes[-1].get("timestamp", "")):
                         execucoes = list(reversed(execucoes))
-                    normalizado[str(k)] = execucoes[:MAX_HISTORICO_POR_MUSICA]
+                    normalizado[str(k)] = execucoes
             return normalizado
     except Exception:
         return {}
@@ -179,7 +203,7 @@ def salvar_historico_disco(historico: dict):
                 "musica_id": musica_id,
                 "musica": execucoes[0].get("musica", nome_musica(musica_id)),
                 "estatisticas": calcular_estatisticas_musica(execucoes),
-                "execucoes": execucoes[:MAX_HISTORICO_POR_MUSICA],
+                "execucoes": execucoes,
             }
         with open(HISTORICO_PATH, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
@@ -192,6 +216,7 @@ def registrar_execucao(item: dict, historico_por_musica: dict) -> dict:
     if chave not in historico_por_musica:
         historico_por_musica[chave] = []
 
+    raw_ritmo = item.get("score_ritmo")
     registro = {
         "timestamp": item.get("timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
         "musica_id": item.get("musica_id", 0),
@@ -199,32 +224,30 @@ def registrar_execucao(item: dict, historico_por_musica: dict) -> dict:
         "acertos": item.get("acertos", 0),
         "erros": item.get("erros", 0),
         "score": item.get("score", 0),
+        "score_ritmo": int(raw_ritmo) if raw_ritmo is not None else None,
         "total": item.get("total", item.get("acertos", 0) + item.get("erros", 0)),
         "classificacao": item.get("classificacao", classificar_desempenho(item.get("score", 0))),
     }
 
     historico_por_musica[chave].insert(0, registro)
-    historico_por_musica[chave] = historico_por_musica[chave][:MAX_HISTORICO_POR_MUSICA]
     salvar_historico_disco(historico_por_musica)
     return registro
 
 
-def barra_progresso(score: int, tamanho: int = 30) -> str:
-    preenchido = int((score / 100.0) * tamanho)
-    barra = "#" * preenchido + "-" * (tamanho - preenchido)
-    return f"[{barra}] {score}%"
-
-
 def classificar_desempenho(score: int) -> str:
     if score >= 95:
-        return "Virtuoso! Execucao Perfeita (Rank S)"
+        return "Virtuoso! Execução perfeita"
     if score >= 85:
-        return "Excelente! Otima precisao (Rank A)"
+        return "Excelente! Ótima precisão"
     if score >= 70:
-        return "Bom! Poucos deslizes (Rank B)"
+        return "Bom! Poucos deslizes"
     if score >= 50:
-        return "Satisfatorio. Continue praticando (Rank C)"
-    return "Precisa treinar mais (Rank D)"
+        return "Satisfatório. Continue praticando"
+    return "Precisa treinar mais"
+
+
+def limpar_texto_avaliacao(texto: str) -> str:
+    return re.sub(r"\s*\(Rank [A-Z]\)$", "", texto or "").strip()
 
 
 def nome_musica(musica_id: int) -> str:
@@ -242,8 +265,8 @@ def processar_pacote(pacote: bytearray):
     musica_id = pacote[2] & 0x3F
     acertos = pacote[3]
     erros = pacote[4]
-    score_pacote = pacote[5]
-    if (acertos == 0 and erros == 0) or score_pacote > 100 or musica_id >= len(NOMES_MUSICAS):
+    score_ritmo = pacote[5]
+    if (acertos == 0 and erros == 0) or score_ritmo > 100 or musica_id >= len(NOMES_MUSICAS):
         return None
     total = acertos + erros
     score = (acertos * 100) // total
@@ -253,6 +276,7 @@ def processar_pacote(pacote: bytearray):
         "acertos": acertos,
         "erros": erros,
         "score": score,
+        "score_ritmo": score_ritmo,
         "total": total,
         "classificacao": classificar_desempenho(score),
     }
@@ -315,71 +339,6 @@ def encerrar_conexao_serial():
     st.session_state.conectado = False
     st.session_state.thread = None
     st.session_state.stop_event = None
-
-
-def demo_resultados():
-    return [
-        {
-            "timestamp": "2026-04-12 14:10:00",
-            "musica_id": 6,
-            "musica": "Do Re Mi Fa",
-            "acertos": 6,
-            "erros": 2,
-            "score": 75,
-            "total": 8,
-            "classificacao": classificar_desempenho(75),
-        },
-        {
-            "timestamp": "2026-04-12 14:14:00",
-            "musica_id": 6,
-            "musica": "Do Re Mi Fa",
-            "acertos": 7,
-            "erros": 1,
-            "score": 87,
-            "total": 8,
-            "classificacao": classificar_desempenho(87),
-        },
-        {
-            "timestamp": "2026-04-12 14:20:00",
-            "musica_id": 9,
-            "musica": "Fur Elise",
-            "acertos": 29,
-            "erros": 6,
-            "score": 82,
-            "total": 35,
-            "classificacao": classificar_desempenho(82),
-        },
-        {
-            "timestamp": "2026-04-12 14:25:00",
-            "musica_id": 9,
-            "musica": "Fur Elise",
-            "acertos": 32,
-            "erros": 3,
-            "score": 91,
-            "total": 35,
-            "classificacao": classificar_desempenho(91),
-        },
-        {
-            "timestamp": "2026-04-12 14:32:00",
-            "musica_id": 4,
-            "musica": "Clair de Lune",
-            "acertos": 40,
-            "erros": 5,
-            "score": 88,
-            "total": 45,
-            "classificacao": classificar_desempenho(88),
-        },
-        {
-            "timestamp": "2026-04-12 14:38:00",
-            "musica_id": 4,
-            "musica": "Clair de Lune",
-            "acertos": 43,
-            "erros": 2,
-            "score": 95,
-            "total": 45,
-            "classificacao": classificar_desempenho(95),
-        },
-    ]
 
 
 def rank_info(score: int) -> tuple[str, str]:
@@ -491,6 +450,38 @@ def build_evolution_chart_spec(df_evolucao: pd.DataFrame) -> dict:
     }
 
 
+def build_rhythm_evolution_chart_spec(df_ritmo: pd.DataFrame, is_dark: bool) -> dict:
+    """Build an ECharts bar + trend line chart for the separate FPGA rhythm score."""
+    bar_color = "#4FB89C" if is_dark else "#1F6E58"
+    line_color = "#9C9CE0" if is_dark else "#5B5EA6"
+    return {
+        "dataset": {"source": df_ritmo},
+        "legend": {"top": 0},
+        "tooltip": {"trigger": "axis"},
+        "grid": {"left": 44, "right": 20, "top": 40, "bottom": 36},
+        "xAxis": {"type": "category"},
+        "yAxis": {"type": "value", "min": 0, "max": 100, "axisLabel": {"formatter": "{value}%"}},
+        "series": [
+            {
+                "type": "bar",
+                "name": "Score rítmico (%)",
+                "encode": {"x": "Execução", "y": "Score rítmico (%)", "tooltip": ["Data e hora", "Score rítmico (%)", "Aproveitamento (%)"]},
+                "barMaxWidth": 38,
+                "itemStyle": {"borderRadius": [6, 6, 0, 0], "color": bar_color},
+            },
+            {
+                "type": "line",
+                "name": "Tendência rítmica",
+                "encode": {"x": "Execução", "y": "Score rítmico (%)"},
+                "smooth": True,
+                "symbolSize": 7,
+                "itemStyle": {"color": line_color},
+                "lineStyle": {"color": line_color, "width": 2.5},
+            },
+        ],
+    }
+
+
 def build_repertoire_chart_spec(df_repertorio: pd.DataFrame) -> dict:
     """Build a horizontal ECharts comparison chart across practiced songs."""
     return {
@@ -519,10 +510,18 @@ def build_repertoire_chart_spec(df_repertorio: pd.DataFrame) -> dict:
     }
 
 
+def obter_ultima_execucao(historico_por_musica: dict) -> dict | None:
+    todas = [execucao for execucoes in historico_por_musica.values() for execucao in execucoes]
+    if not todas:
+        return None
+    return max(todas, key=lambda item: str(item.get("timestamp", "")))
+
+
 def init_session_state():
+    historico = carregar_historico_disco()
     defaults = {
-        "historico_por_musica": carregar_historico_disco(),
-        "ultimo_resultado": None,
+        "historico_por_musica": historico,
+        "ultimo_resultado": obter_ultima_execucao(historico),
         "porta": "",
         "baud": 115200,
         "conectado": False,
@@ -563,7 +562,7 @@ def render_live_showcase(ultimo: dict | None, historico_por_musica: dict):
     if ultimo is None:
         with st.container(border=True):
             st.info(
-                "Conecte o Piano FPGA pela barra lateral ou carregue a demonstração para acompanhar os resultados em tempo real.",
+                "Conecte o Piano FPGA pela barra lateral para acompanhar os resultados em tempo real.",
                 icon=":material/piano:",
                 title="Aguardando primeira execução",
             )
@@ -600,6 +599,22 @@ def render_live_showcase(ultimo: dict | None, historico_por_musica: dict):
                 delta_media = 0
                 desc_media = "primeira execução"
 
+            raw_ritmo = ultimo.get("score_ritmo")
+            score_ritmo = min(max(int(raw_ritmo), 0), 100) if raw_ritmo is not None else None
+            media_ritmo = stats_musica["media_ritmo"]
+            melhor_ritmo = stats_musica["melhor_ritmo"]
+
+            if score_ritmo is not None and media_ritmo is not None and stats_musica["total_execucoes"] > 1:
+                diff_ritmo = round(score_ritmo - media_ritmo, 1)
+                delta_ritmo = 0 if diff_ritmo == 0 else f"{diff_ritmo:+.1f}%"
+                desc_ritmo = "vs. média rítmica"
+            elif score_ritmo is not None:
+                delta_ritmo = 0
+                desc_ritmo = "precisão + ritmo (FPGA)"
+            else:
+                delta_ritmo = 0
+                desc_ritmo = "sem dado rítmico"
+
             with st.grid(2, gap="small"):
                 st.metric(
                     "Acertos",
@@ -631,14 +646,32 @@ def render_live_showcase(ultimo: dict | None, historico_por_musica: dict):
                     border=True,
                     height="stretch",
                 )
+                st.metric(
+                    "Score rítmico",
+                    f"{score_ritmo}%" if score_ritmo is not None else "-",
+                    delta=delta_ritmo,
+                    delta_description=desc_ritmo,
+                    icon=":material/graphic_eq:",
+                    border=True,
+                    height="stretch",
+                )
+                st.metric(
+                    "Média rítmica",
+                    f"{media_ritmo}%" if media_ritmo is not None else "-",
+                    delta=0,
+                    delta_description=f"melhor: {melhor_ritmo}%" if melhor_ritmo is not None else "sem histórico rítmico",
+                    icon=":material/speed:",
+                    border=True,
+                    height="stretch",
+                )
 
-            st.caption(f"Avaliação pedagógica: {ultimo['classificacao']}")
+            st.caption(f"Avaliação pedagógica (notas): {limpar_texto_avaliacao(ultimo['classificacao'])}")
 
 
 def render_song_history_section(historico_por_musica: dict, ultimo_resultado: dict | None):
     musicas_com_historico = [int(k) for k, v in historico_por_musica.items() if v]
     if not musicas_com_historico:
-        st.caption("Nenhum histórico registrado ainda. Execute uma música no Piano FPGA ou carregue a demonstração na barra lateral.")
+        st.caption("Nenhum histórico registrado ainda. Execute uma música no Piano FPGA para iniciar o acompanhamento.")
         return
 
     opcoes_musica = sorted(musicas_com_historico)
@@ -674,10 +707,10 @@ def render_song_history_section(historico_por_musica: dict, ultimo_resultado: di
 
     with st.grid(4, gap="medium"):
         st.metric(
-            "Execuções na janela",
+            "Execuções registradas",
             stats_musica["total_execucoes"],
             delta=0,
-            delta_description=f"máximo de {MAX_HISTORICO_POR_MUSICA}",
+            delta_description="histórico completo",
             chart_data=scores_cronologicos if len(scores_cronologicos) >= 2 else None,
             chart_type="bar",
             icon=":material/history:",
@@ -727,27 +760,61 @@ def render_song_history_section(historico_por_musica: dict, ultimo_resultado: di
         ]
     )
 
-    with st.container(border=True):
-        st.markdown(f"**Evolução recente — {nome_musica(musica_sel_id)}**")
-        st.echarts_chart(
-            build_evolution_chart_spec(df_evolucao),
-            height=290,
-            key="song_evolution_chart",
-            alt=f"Evolução do aproveitamento nas últimas {len(df_evolucao)} execuções de {nome_musica(musica_sel_id)}",
-        )
+    df_ritmo = pd.DataFrame(
+        [
+            {
+                "Execução": f"#{idx + 1}",
+                "Data e hora": item.get("timestamp", "-"),
+                "Score rítmico (%)": int(item["score_ritmo"]),
+                "Aproveitamento (%)": int(item.get("score", 0)),
+            }
+            for idx, item in enumerate(execucoes_cronologicas)
+            if item.get("score_ritmo") is not None
+        ]
+    )
+
+    is_dark = st.context.theme.type == "dark"
+    col_aprov, col_ritmo = st.columns(2, gap="medium")
+    with col_aprov:
+        with st.container(border=True):
+            st.markdown(f"**Evolução do aproveitamento — {nome_musica(musica_sel_id)}**")
+            st.echarts_chart(
+                build_evolution_chart_spec(df_evolucao),
+                height=290,
+                key="song_evolution_chart",
+                alt=f"Evolução do aproveitamento nas últimas {len(df_evolucao)} execuções de {nome_musica(musica_sel_id)}",
+            )
+
+    with col_ritmo:
+        with st.container(border=True):
+            st.markdown(f"**Evolução do score rítmico — {nome_musica(musica_sel_id)}**")
+            if not df_ritmo.empty:
+                st.echarts_chart(
+                    build_rhythm_evolution_chart_spec(df_ritmo, is_dark),
+                    height=290,
+                    key="song_rhythm_evolution_chart",
+                    alt=f"Evolução do score rítmico nas últimas {len(df_ritmo)} execuções de {nome_musica(musica_sel_id)}",
+                )
+            else:
+                st.info(
+                    "As execuções salvas para esta música ainda não possuem registro de score rítmico.",
+                    icon=":material/info:",
+                )
 
     tabela_df = pd.DataFrame(
         [
             {
-                "#": idx + 1,
-                "Data e hora": item.get("timestamp", "-"),
+                "Data e hora": pd.to_datetime(item.get("timestamp"), errors="coerce"),
                 "Acertos": int(item.get("acertos", 0)),
                 "Erros": int(item.get("erros", 0)),
                 "Score": int(item.get("score", 0)),
+                "Score rítmico": int(item["score_ritmo"]) if item.get("score_ritmo") is not None else None,
                 "Rank": [rank_info(int(item.get("score", 0)))[0]],
-                "Avaliação": item.get("classificacao", classificar_desempenho(int(item.get("score", 0)))),
+                "Avaliação": limpar_texto_avaliacao(
+                    item.get("classificacao", classificar_desempenho(int(item.get("score", 0))))
+                ),
             }
-            for idx, item in enumerate(lista_execucoes)
+            for item in lista_execucoes
         ]
     )
 
@@ -758,11 +825,11 @@ def render_song_history_section(historico_por_musica: dict, ultimo_resultado: di
         key="df_historico_musica",
         alt=f"Histórico das últimas execuções de {nome_musica(musica_sel_id)}",
         column_config={
-            "#": st.column_config.NumberColumn("#", format="%d", width="small"),
-            "Data e hora": st.column_config.TextColumn("Data e hora"),
+            "Data e hora": st.column_config.DatetimeColumn("Data e hora", format="DD/MM/YYYY HH:mm"),
             "Acertos": st.column_config.NumberColumn("Acertos", format="%d"),
             "Erros": st.column_config.NumberColumn("Erros", format="%d"),
             "Score": st.column_config.ProgressColumn("Aproveitamento", format="%d%%", min_value=0, max_value=100),
+            "Score rítmico": st.column_config.ProgressColumn("Score rítmico", format="%d%%", min_value=0, max_value=100),
             "Rank": st.column_config.MultiselectColumn(
                 "Rank",
                 options=RANK_OPTIONS,
@@ -777,7 +844,7 @@ def render_repertoire_overview(historico_por_musica: dict):
     musicas_com_historico = [int(k) for k, v in historico_por_musica.items() if v]
     if not musicas_com_historico:
         st.info(
-            "Ainda não há músicas registradas no histórico. Carregue a demonstração ou conecte o Piano FPGA para iniciar.",
+            "Ainda não há músicas registradas no histórico. Conecte o Piano FPGA e execute uma música para iniciar.",
             icon=":material/library_music:",
             title="Repertório vazio",
         )
@@ -824,6 +891,7 @@ def render_repertoire_overview(historico_por_musica: dict):
                 "Execuções": stats["total_execucoes"],
                 "Média (%)": stats["media_score"],
                 "Melhor (%)": stats["melhor_score"],
+                "Média rítmica (%)": stats["media_ritmo"],
                 "Taxa de acerto (%)": stats["taxa_acerto_media"],
                 "Melhor Rank": [rank_info(stats["melhor_score"])[0]],
             }
@@ -852,6 +920,7 @@ def render_repertoire_overview(historico_por_musica: dict):
             "Execuções": st.column_config.NumberColumn("Execuções", format="%d"),
             "Média (%)": st.column_config.ProgressColumn("Média", format="%.1f%%", min_value=0, max_value=100),
             "Melhor (%)": st.column_config.ProgressColumn("Melhor", format="%d%%", min_value=0, max_value=100),
+            "Média rítmica (%)": st.column_config.ProgressColumn("Média rítmica", format="%.1f%%", min_value=0, max_value=100),
             "Taxa de acerto (%)": st.column_config.NumberColumn("Taxa de acerto", format="%.1f%%"),
             "Melhor Rank": st.column_config.MultiselectColumn(
                 "Melhor Rank",
@@ -866,6 +935,7 @@ st.set_page_config(
     page_title="Piano FPGA — Modo aprendizado",
     page_icon=":material/piano:",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
 init_session_state()
@@ -942,21 +1012,14 @@ with st.sidebar:
     if not portas:
         st.caption(":material/info: Nenhuma porta serial detectada no computador.")
 
-    st.subheader("Demonstração e dados", icon=":material/tune:")
-    if st.button("Carregar demo", key="btn_demo", icon=":material/play_arrow:", width="stretch"):
-        encerrar_conexao_serial()
-        for demo in demo_resultados():
-            res = registrar_execucao(demo, st.session_state.historico_por_musica)
-            st.session_state.ultimo_resultado = res
-        st.toast("Dados de demonstração carregados.", icon=":material/check_circle:")
-
+    st.subheader("Dados e histórico", icon=":material/tune:")
     if st.button("Limpar histórico", key="btn_limpar", icon=":material/delete_outline:", width="stretch"):
         st.session_state.historico_por_musica = {}
         st.session_state.ultimo_resultado = None
         salvar_historico_disco({})
         st.toast("Histórico limpo.", icon=":material/delete_outline:")
 
-    st.caption(f"Persistência: `{os.path.basename(HISTORICO_PATH)}` (até {MAX_HISTORICO_POR_MUSICA} execuções por música)")
+    st.caption(f"Persistência: `{os.path.basename(HISTORICO_PATH)}`")
 
 
 @st.fragment(run_every=0.5 if st.session_state.conectado else None)

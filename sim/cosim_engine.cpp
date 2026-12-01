@@ -11,7 +11,7 @@
 #include <string.h>
 #include <vector>
 
-#include "Vpiano_top.h"
+#include "fpga_model.h"
 
 // Inclui diretamente o firmware real do ESP32-S3 (zero codigo duplicado)
 #include "../esp32_midi_synth/esp32_midi_synth.ino"
@@ -200,10 +200,12 @@ struct CoSimContext
   uint32_t active_note_silent_blocks;
 
   // Acumulador de brilho PWM dos LEDs para a bancada virtual
-  uint32_t led_on_Accum[7];
+  uint32_t led_on_accum[7];
   uint32_t led_sample_cycles;
   uint32_t stuck_voice_blocks;
   int32_t max_active_voices_seen;
+  int32_t metro_click_pos;
+  bool metro_beat_pending;
 };
 
 static CoSimContext g_ctx;
@@ -416,13 +418,18 @@ static void StepCycles(uint64_t num_cycles)
     fpga->eval();
     g_ctx.total_cycles++;
 
+    if (fpga->debug_metro_habilita() && fpga->debug_metro_pulso_beat())
+    {
+      g_ctx.metro_beat_pending = true;
+    }
+
     // Acumula estado instantaneo dos LEDs vermelhos (PWM)
     uint8_t leds = fpga->led_vermelho;
     for (int b = 0; b < 7; ++b)
     {
       if ((leds >> b) & 1U)
       {
-        g_ctx.led_on_Accum[b]++;
+        g_ctx.led_on_accum[b]++;
       }
     }
     g_ctx.led_sample_cycles++;
@@ -552,10 +559,12 @@ static void InitCoSimEngine(bool full_50mhz, const char *rom_hex_path,
   g_ctx.clipped_samples = 0;
   g_ctx.active_note_blocks = 0;
   g_ctx.active_note_silent_blocks = 0;
-  memset(g_ctx.led_on_Accum, 0, sizeof(g_ctx.led_on_Accum));
+  memset(g_ctx.led_on_accum, 0, sizeof(g_ctx.led_on_accum));
   g_ctx.led_sample_cycles = 0;
   g_ctx.stuck_voice_blocks = 0;
   g_ctx.max_active_voices_seen = 0;
+  g_ctx.metro_click_pos = 0;
+  g_ctx.metro_beat_pending = false;
 
   // Registra callbacks no HAL do ESP32 e limpa estado de task anterior
   Esp32SimHalState &hal = sim_hal_state();
@@ -1101,8 +1110,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
         "APRE_ANTIPOP_NO_REATTACK",
         "Pipoco MIDI (re-ataque espurio) gerado com tecla mantida no Modo 1");
 
-  // Ao soltar a tecla fisica, avanca para addr 1 (Re4 = 62) e acende led_oitava_down
-  // pois oitava_livre subiu para 5 enquanto a nota esperada da ROM pede oitava 4
+  // Ao soltar a tecla fisica, avanca para addr 1 (Re4 = 62)
   fpga->gpio_keys = 0x00U;
   StepCycles(fpga->param_debounce_tecla + 10U);
   WaitUartAndAudioIdle(2);
@@ -1110,15 +1118,10 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
         "Endereco da partitura nao avancou para 1 apos soltar nota correta");
   check(fpga->hex1_nota == 0x21U, "APRE_HEX1_D",
         "HEX1 nao exibe proxima nota d (0x21)");
-  check(fpga->led_oitava_down == 1U && fpga->led_oitava_up == 0U,
-        "APRE_LED_OITAVA_DOWN",
-        "led_oitava_down nao acendeu quando oitava_livre (5) > oitava_esperada (4)");
   // Restaura oitava_livre para 4 e sustenido para 0
   PressControlBtn(fpga->btn_oitava_down_n);
   fpga->btn_sustenido = 0;
   StepCycles(fpga->param_debounce_tecla + 10U);
-  check(fpga->led_oitava_down == 0U, "APRE_LED_OITAVA_MATCH",
-        "led_oitava_down nao apagou ao igualar oitava 4");
   check(CountSustainedVoices() == 0, "APRE_RELEASE_CLEAN",
         "Voz ficou presa no Modo 1");
   printf("      OK: Modo Aprendizado e trava anti-pipoco validados com 0 re-ataques.\n");
@@ -2047,12 +2050,11 @@ static int RunLockstepDump(const char *out_path, const char *rom_hex_path)
     dut.clk = 1;
     dut.eval();
 
-    fprintf(f, "%u %u %02x %u %u %u %u %u %u | %u %u %02x %u %u %u %02x %02x %02x %02x %02x %02x\n",
+    fprintf(f, "%u %u %02x %u %u %u %u %u %u | %u %u %02x %u %02x %02x %02x %02x %02x %02x\n",
             dut.reset_n, dut.gpio_keys, dut.btn_modo_n, dut.btn_musica_n,
             dut.btn_intensidade_n, dut.btn_oitava_up_n, dut.btn_oitava_down_n,
             dut.btn_sustenido, cyc, dut.saida_serial, dut.servo_controle,
-            dut.led_vermelho, dut.led_sustenido, dut.led_oitava_up,
-            dut.led_oitava_down, dut.hex5_modo, dut.hex4_oitava,
+            dut.led_vermelho, dut.led_sustenido, dut.hex5_modo, dut.hex4_oitava,
             dut.hex3_musica_dezena, dut.hex2_musica_unidade, dut.hex1_nota,
             dut.hex0_sustenido);
   }
@@ -2075,8 +2077,6 @@ struct CoSimBenchStatus
   uint8_t hex0_sustenido;
   uint8_t led_vermelho_pwm[7]; // 0..255 brilho medio no frame
   uint8_t led_sustenido;
-  uint8_t led_oitava_up;
-  uint8_t led_oitava_down;
   uint8_t servo_controle;
   uint8_t modo_ativo;
   uint8_t oitava_atual;
@@ -2087,8 +2087,6 @@ struct CoSimBenchStatus
   uint16_t endereco_partitura;
   int32_t tsf_active_voices;
   int32_t tsf_sustained_voices;
-  int32_t peak_l;
-  int32_t peak_r;
   uint8_t last_midi_status;
   uint8_t last_midi_data1;
   uint8_t last_midi_data2;
@@ -2098,6 +2096,7 @@ struct CoSimBenchStatus
   uint32_t overlap_violations;
   uint8_t stuck_note_alert;
   uint8_t metro_posicao;
+  uint8_t metro_beat_pulse;
   uint8_t led_brightness_state;
 };
 
@@ -2134,78 +2133,114 @@ COSIM_EXPORT void cosim_set_inputs(uint8_t gpio_keys, uint8_t btn_sustenido,
   g_ctx.fpga->reset_n = reset_n & 1U;
 }
 
+static void MixMetronomeClickAndClampMono(int16_t *out_pcm_mono,
+                                          size_t desired_frames)
+{
+  constexpr int kClickLen = 720; // 15 ms @ 48 kHz
+  for (size_t i = 0; i < desired_frames; ++i)
+  {
+    int32_t sample = g_ctx.realtime_pcm_fifo[2U * i];
+    if (g_ctx.metro_click_pos > 0 && g_ctx.metro_click_pos <= kClickLen)
+    {
+      float t = static_cast<float>(g_ctx.metro_click_pos - 1) /
+                static_cast<float>(kSampleRateHz);
+      float env = expf(-t * 280.0f);
+      float click = sinf(2.0f * 3.14159265f * 1000.0f * t) * env * 6500.0f;
+      sample += static_cast<int32_t>(click);
+      g_ctx.metro_click_pos++;
+      if (g_ctx.metro_click_pos > kClickLen)
+      {
+        g_ctx.metro_click_pos = 0;
+      }
+    }
+    if (sample > 32767)
+      sample = 32767;
+    else if (sample < -32768)
+      sample = -32768;
+    out_pcm_mono[i] = static_cast<int16_t>(sample);
+  }
+}
+
+static void FillBenchStatus(CoSimBenchStatus *out_status, bool beat_this_step)
+{
+  Vpiano_top *f = g_ctx.fpga;
+  out_status->hex5_modo = f->hex5_modo;
+  out_status->hex4_oitava = f->hex4_oitava;
+  out_status->hex3_musica_dezena = f->hex3_musica_dezena;
+  out_status->hex2_musica_unidade = f->hex2_musica_unidade;
+  out_status->hex1_nota = f->hex1_nota;
+  out_status->hex0_sustenido = f->hex0_sustenido;
+  uint32_t denom = (g_ctx.led_sample_cycles > 0U) ? g_ctx.led_sample_cycles : 1U;
+  for (int b = 0; b < 7; ++b)
+  {
+    out_status->led_vermelho_pwm[b] = static_cast<uint8_t>(
+        (g_ctx.led_on_accum[b] * 255ULL) / denom);
+  }
+  out_status->led_sustenido = f->led_sustenido;
+  out_status->servo_controle = f->servo_controle;
+  out_status->modo_ativo = f->debug_modo_ativo();
+  out_status->oitava_atual = f->debug_oitava_atual();
+  out_status->sustenido_atual = f->debug_sustenido_atual();
+  out_status->sel_musica = f->debug_sel_musica();
+  out_status->volume_state = f->debug_volume();
+  out_status->mostra_vol = f->debug_mostra_vol();
+  out_status->endereco_partitura = f->debug_endereco_ram();
+  out_status->tsf_active_voices = CountTotalActiveVoices();
+  out_status->tsf_sustained_voices = CountSustainedVoices();
+  out_status->last_midi_status = g_ctx.last_midi_status;
+  out_status->last_midi_data1 = g_ctx.last_midi_data1;
+  out_status->last_midi_data2 = g_ctx.last_midi_data2;
+  out_status->midi_note_on_count = g_ctx.note_on_total;
+  out_status->midi_note_off_count = g_ctx.note_off_total;
+  out_status->uart_bytes_count = g_ctx.uart_rx.bytes_received;
+  out_status->overlap_violations = g_ctx.overlap_violations;
+  out_status->stuck_note_alert =
+      (g_ctx.overlap_violations > 0U || g_ctx.stuck_voice_blocks > 4U) ? 1U : 0U;
+  out_status->metro_posicao = f->debug_metro_posicao();
+  out_status->metro_beat_pulse = beat_this_step ? 1U : 0U;
+  out_status->led_brightness_state = f->debug_estado_intensidade();
+}
+
 // Avanca o motor pelo numero exato de blocos de audio I2S (cada bloco = 256 frames = 5.333 ms)
-// e retorna as amostras PCM estereo intercaladas em out_pcm_stereo (256 * num_blocks * 2 int16_t).
-COSIM_EXPORT int cosim_step_audio_blocks(int num_blocks, int16_t *out_pcm_stereo,
+// e retorna as amostras PCM mono em out_pcm_mono (256 * num_blocks int16_t).
+COSIM_EXPORT int cosim_step_audio_blocks(int num_blocks, int16_t *out_pcm_mono,
                                          CoSimBenchStatus *out_status)
 {
   if (!g_ctx.fpga || num_blocks <= 0)
     return 0;
 
   g_ctx.realtime_pcm_fifo.clear();
-  memset(g_ctx.led_on_Accum, 0, sizeof(g_ctx.led_on_Accum));
+  memset(g_ctx.led_on_accum, 0, sizeof(g_ctx.led_on_accum));
   g_ctx.led_sample_cycles = 0;
 
   uint64_t cycles_to_run =
       static_cast<uint64_t>(num_blocks) * g_ctx.cycles_per_i2s_block;
   StepCycles(cycles_to_run);
 
-  size_t desired_shorts = static_cast<size_t>(num_blocks) * kAudioBlockFrames * 2U;
+  size_t desired_frames = static_cast<size_t>(num_blocks) * kAudioBlockFrames;
+  size_t desired_shorts = desired_frames * 2U;
   while (g_ctx.realtime_pcm_fifo.size() < desired_shorts)
   {
     sim_step_audio_block();
   }
 
-  if (out_pcm_stereo != nullptr)
+  bool beat_this_step = g_ctx.metro_beat_pending;
+  if (g_ctx.metro_beat_pending)
   {
-    memcpy(out_pcm_stereo, g_ctx.realtime_pcm_fifo.data(),
-           desired_shorts * sizeof(int16_t));
+    g_ctx.metro_click_pos = 1;
+    g_ctx.metro_beat_pending = false;
   }
 
+  if (out_pcm_mono != nullptr)
+  {
+    MixMetronomeClickAndClampMono(out_pcm_mono, desired_frames);
+  }
   if (out_status != nullptr)
   {
-    Vpiano_top *f = g_ctx.fpga;
-    out_status->hex5_modo = f->hex5_modo;
-    out_status->hex4_oitava = f->hex4_oitava;
-    out_status->hex3_musica_dezena = f->hex3_musica_dezena;
-    out_status->hex2_musica_unidade = f->hex2_musica_unidade;
-    out_status->hex1_nota = f->hex1_nota;
-    out_status->hex0_sustenido = f->hex0_sustenido;
-    uint32_t denom = (g_ctx.led_sample_cycles > 0U) ? g_ctx.led_sample_cycles : 1U;
-    for (int b = 0; b < 7; ++b)
-    {
-      out_status->led_vermelho_pwm[b] = static_cast<uint8_t>(
-          (g_ctx.led_on_Accum[b] * 255ULL) / denom);
-    }
-    out_status->led_sustenido = f->led_sustenido;
-    out_status->led_oitava_up = f->led_oitava_up;
-    out_status->led_oitava_down = f->led_oitava_down;
-    out_status->servo_controle = f->servo_controle;
-    out_status->modo_ativo = f->debug_modo_ativo();
-    out_status->oitava_atual = f->debug_oitava_atual();
-    out_status->sustenido_atual = f->debug_sustenido_atual();
-    out_status->sel_musica = f->debug_sel_musica();
-    out_status->volume_state = f->debug_volume();
-    out_status->mostra_vol = f->debug_mostra_vol();
-    out_status->endereco_partitura = f->debug_endereco_ram();
-    out_status->tsf_active_voices = CountTotalActiveVoices();
-    out_status->tsf_sustained_voices = CountSustainedVoices();
-    out_status->peak_l = g_ctx.last_block_peak_l;
-    out_status->peak_r = g_ctx.last_block_peak_r;
-    out_status->last_midi_status = g_ctx.last_midi_status;
-    out_status->last_midi_data1 = g_ctx.last_midi_data1;
-    out_status->last_midi_data2 = g_ctx.last_midi_data2;
-    out_status->midi_note_on_count = g_ctx.note_on_total;
-    out_status->midi_note_off_count = g_ctx.note_off_total;
-    out_status->uart_bytes_count = g_ctx.uart_rx.bytes_received;
-    out_status->overlap_violations = g_ctx.overlap_violations;
-    out_status->stuck_note_alert =
-        (g_ctx.overlap_violations > 0U || g_ctx.stuck_voice_blocks > 4U) ? 1U : 0U;
-    out_status->metro_posicao = f->debug_metro_posicao();
-    out_status->led_brightness_state = f->debug_estado_intensidade();
+    FillBenchStatus(out_status, beat_this_step);
   }
 
-  return static_cast<int>(desired_shorts / 2U);
+  return static_cast<int>(desired_frames);
 }
 
 static int RunInteractivePipeLoop(bool full_50mhz, const char *rom_hex_path)
@@ -2252,15 +2287,15 @@ static int RunInteractivePipeLoop(bool full_50mhz, const char *rom_hex_path)
         blocks = 16;
       pcm_buf.resize(static_cast<size_t>(blocks) * kAudioBlockFrames * 2U);
       cosim_step_audio_blocks(blocks, pcm_buf.data(), &st);
-      printf("STATE %02x %02x %02x %02x %02x %02x %u %u %u %u %u %u %u %u %u %d %d %d %d %02x %02x %02x\n",
+      printf("STATE %02x %02x %02x %02x %02x %02x %u %u %u %u %u %u %u %u %u %d %d %02x %02x %02x\n",
              st.hex5_modo, st.hex4_oitava, st.hex3_musica_dezena,
              st.hex2_musica_unidade, st.hex1_nota, st.hex0_sustenido,
              st.led_vermelho_pwm[0], st.led_vermelho_pwm[1],
              st.led_vermelho_pwm[2], st.led_vermelho_pwm[3],
              st.led_vermelho_pwm[4], st.led_vermelho_pwm[5],
              st.led_vermelho_pwm[6], st.led_sustenido, st.modo_ativo,
-             st.tsf_active_voices, st.tsf_sustained_voices, st.peak_l,
-             st.peak_r, st.last_midi_status, st.last_midi_data1,
+             st.tsf_active_voices, st.tsf_sustained_voices,
+             st.last_midi_status, st.last_midi_data1,
              st.last_midi_data2);
       fflush(stdout);
     }

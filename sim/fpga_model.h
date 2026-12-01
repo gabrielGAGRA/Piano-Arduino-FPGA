@@ -1,14 +1,14 @@
-#ifndef SIM_VPIANO_TOP_H_
-#define SIM_VPIANO_TOP_H_
+#ifndef SIM_FPGA_MODEL_H_
+#define SIM_FPGA_MODEL_H_
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Cycle-accurate C++ RTL model of piano_top.v and all 28 synthesized Verilog
-// submodules (Verilator-compatible Vpiano_top interface).
-// Verified cycle-by-cycle against ModelSim (vlog/vsim) in run_cosim_tests.py.
+// Modelo RTL C++ ciclo-exato da FPGA (piano_top.v e seus 28 submodulos Verilog).
+// A classe mantém o nome Vpiano_top para compatibilidade com a interface padrão do Verilator.
+// Equivalência verificada ciclo a ciclo contra o ModelSim em sim/tests/run_cosim_tests.py.
 class Vpiano_top
 {
 public:
@@ -35,8 +35,6 @@ public:
   uint8_t servo_controle;
   uint8_t led_vermelho;
   uint8_t led_sustenido;
-  uint8_t led_oitava_up;
-  uint8_t led_oitava_down;
   uint8_t hex5_modo;
   uint8_t hex4_oitava;
   uint8_t hex3_musica_dezena;
@@ -67,8 +65,6 @@ public:
         servo_controle(0),
         led_vermelho(0),
         led_sustenido(0),
-        led_oitava_up(0),
-        led_oitava_down(0),
         hex5_modo(0x7F),
         hex4_oitava(0x7F),
         hex3_musica_dezena(0x7F),
@@ -199,6 +195,8 @@ public:
   uint8_t debug_nota_tocando_tx() const { return r_tx_nota_tocando_; }
   uint8_t debug_fsm_state() const { return r_uc_state_; }
   uint8_t debug_metro_posicao() const { return r_metro_posicao_; }
+  uint8_t debug_metro_pulso_beat() const { return r_metro_pulso_beat_; }
+  uint8_t debug_metro_habilita() const { return (w_fsm_modo_ativo_ == 1U) ? 1U : 0U; }
   uint8_t debug_estado_intensidade() const { return r_estado_intensidade_; }
   uint8_t debug_acertos() const { return r_acertos_; }
   uint8_t debug_erros() const { return r_erros_; }
@@ -472,7 +470,9 @@ private:
   // Metronome & servo registers
   uint8_t r_metro_uc_state_;
   uint32_t r_metro_cnt_tempo_;
+  uint8_t r_metro_passos_;
   uint8_t r_metro_posicao_;
+  uint8_t r_metro_pulso_beat_;
   uint32_t r_servo_cnt_;
   uint32_t r_servo_largura_pwm_;
   uint8_t r_servo_controle_;
@@ -596,7 +596,9 @@ private:
 
     r_metro_uc_state_ = 0;
     r_metro_cnt_tempo_ = 0;
+    r_metro_passos_ = 0;
     r_metro_posicao_ = 3;
+    r_metro_pulso_beat_ = 0;
     r_servo_cnt_ = 0;
     r_servo_largura_pwm_ = 73810U;
     r_servo_controle_ = 0;
@@ -886,13 +888,6 @@ private:
       w_oitava_atual_ = s_oitava_selecionada;
       w_sustenido_atual_ = db_sustenido_.out;
     }
-
-    uint8_t s_led_up = (w_oitava_esperada_ > r_oitava_livre_) ? 1U : 0U;
-    uint8_t s_led_down = (w_oitava_esperada_ < r_oitava_livre_) ? 1U : 0U;
-    led_oitava_up =
-        (s_ativo_apre_demo && (w_nota_esperada_ != 0U)) ? s_led_up : 0U;
-    led_oitava_down =
-        (s_ativo_apre_demo && (w_nota_esperada_ != 0U)) ? s_led_down : 0U;
 
     w_nota_midi_usuario_ =
         encodeMidiNote(w_oitava_atual_, w_sustenido_atual_, r_nota_tocada_);
@@ -1865,17 +1860,25 @@ private:
       break;
     }
 
-    // Step Metronome & Servo
+    // Step Metronome & Servo (synchronized with metronomo_uc.v / metronomo_fd.v)
     uint8_t metro_habilita = (w_fsm_modo_ativo_ == 1U) ? 1U : 0U;
+    uint32_t t_passo_scaled = w_t_passo_metronomo_;
+    if (param_ciclos_tick_8ms < 400000U)
+    {
+      uint64_t scaled = (static_cast<uint64_t>(w_t_passo_metronomo_) *
+                         static_cast<uint64_t>(param_ciclos_tick_8ms)) /
+                        400000ULL;
+      t_passo_scaled = (scaled > 1U) ? static_cast<uint32_t>(scaled) : 1U;
+    }
     uint8_t w_fim_passo =
-        (r_metro_cnt_tempo_ >= (w_t_passo_metronomo_ - 1U)) ? 1U : 0U;
-    uint8_t w_fim_curso_min = (r_metro_posicao_ == 0U) ? 1U : 0U;
-    uint8_t w_fim_curso_max = (r_metro_posicao_ == 7U) ? 1U : 0U;
+        (r_metro_cnt_tempo_ >= (t_passo_scaled - 1U)) ? 1U : 0U;
+    uint8_t w_fim_beat = (w_fim_passo && (r_metro_passos_ == 6U)) ? 1U : 0U;
 
     uint8_t w_zera_tempo = 0U;
-    uint8_t w_inc_pos = 0U;
-    uint8_t w_dec_pos = 0U;
+    uint8_t w_set_pos_min = 0U;
+    uint8_t w_set_pos_max = 0U;
     uint8_t w_pos_repouso = 0U;
+    uint8_t next_metro_pulso_beat = 0U;
     uint8_t next_metro_uc_state = r_metro_uc_state_;
 
     switch (r_metro_uc_state_)
@@ -1891,18 +1894,12 @@ private:
       {
         next_metro_uc_state = 0U;
       }
-      else if (w_fim_passo)
+      else if (w_fim_beat)
       {
         w_zera_tempo = 1U;
-        if (w_fim_curso_max)
-        {
-          w_dec_pos = 1U;
-          next_metro_uc_state = 2U;
-        }
-        else
-        {
-          w_inc_pos = 1U;
-        }
+        w_set_pos_max = 1U;
+        next_metro_pulso_beat = 1U;
+        next_metro_uc_state = 2U;
       }
       break;
     case 2U: // kMoveEsq
@@ -1910,18 +1907,12 @@ private:
       {
         next_metro_uc_state = 0U;
       }
-      else if (w_fim_passo)
+      else if (w_fim_beat)
       {
         w_zera_tempo = 1U;
-        if (w_fim_curso_min)
-        {
-          w_inc_pos = 1U;
-          next_metro_uc_state = 1U;
-        }
-        else
-        {
-          w_dec_pos = 1U;
-        }
+        w_set_pos_min = 1U;
+        next_metro_pulso_beat = 1U;
+        next_metro_uc_state = 1U;
       }
       break;
     default:
@@ -1929,15 +1920,30 @@ private:
       break;
     }
 
-    uint32_t next_metro_cnt_tempo =
-        w_zera_tempo ? 0U : (r_metro_cnt_tempo_ + 1U);
+    uint32_t next_metro_cnt_tempo = r_metro_cnt_tempo_;
+    uint8_t next_metro_passos = r_metro_passos_;
+    if (w_zera_tempo)
+    {
+      next_metro_cnt_tempo = 0U;
+      next_metro_passos = 0U;
+    }
+    else if (w_fim_passo)
+    {
+      next_metro_cnt_tempo = 0U;
+      next_metro_passos = (r_metro_passos_ == 6U) ? 0U : (r_metro_passos_ + 1U);
+    }
+    else
+    {
+      next_metro_cnt_tempo = r_metro_cnt_tempo_ + 1U;
+    }
+
     uint8_t next_metro_posicao = r_metro_posicao_;
     if (w_pos_repouso)
       next_metro_posicao = 3U;
-    else if (w_inc_pos)
-      next_metro_posicao = (r_metro_posicao_ + 1U) & 0x7U;
-    else if (w_dec_pos)
-      next_metro_posicao = (r_metro_posicao_ - 1U) & 0x7U;
+    else if (w_set_pos_max)
+      next_metro_posicao = 7U;
+    else if (w_set_pos_min)
+      next_metro_posicao = 0U;
 
     uint32_t conf_periodo = param_clock_freq / 50U;
     static const uint32_t kLarguras[8] = {66667U, 69048U, 71429U, 73810U,
@@ -2013,11 +2019,13 @@ private:
     r_uart_baud_cnt_ = next_uart_baud_cnt;
     r_metro_uc_state_ = next_metro_uc_state;
     r_metro_cnt_tempo_ = next_metro_cnt_tempo;
+    r_metro_passos_ = next_metro_passos;
     r_metro_posicao_ = next_metro_posicao;
+    r_metro_pulso_beat_ = next_metro_pulso_beat;
     r_servo_cnt_ = next_servo_cnt;
     r_servo_largura_pwm_ = next_servo_largura;
     r_servo_controle_ = next_servo_controle;
   }
 };
 
-#endif // SIM_VPIANO_TOP_H_
+#endif // SIM_FPGA_MODEL_H_

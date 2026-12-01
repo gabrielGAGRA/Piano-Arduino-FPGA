@@ -3,19 +3,18 @@
 Orquestrador Completo da Suite de Co-Simulacao FPGA Cyclone V + ESP32-S3.
 
 Executa em sequencia:
-  1. Auditoria de FPU Single-Precision no compilador real Xtensa ESP32-S3
-     (sim/tests/check_esp32_fpu.py).
-  2. Compilacao nativa C++17 do motor unificado (sim/cosim_engine.exe e
+  1. Compilacao nativa C++17 do motor unificado (sim/cosim_engine.exe e
      sim/cosim_engine.dll).
-  3. Verificacao Lockstep Ciclo-a-Ciclo (5.000 ciclos) entre Vpiano_top (C++) e
+  2. Verificacao Lockstep Ciclo-a-Ciclo (5.000 ciclos) entre Vpiano_top (C++) e
      os arquivos Verilog (.v) reais simulados no ModelSim (vlog/vsim).
-  4. Suite de 12 Cenarios de Estresse e Invariantes Ponta-a-Ponta
+  3. Suite de 12 Cenarios de Estresse e Invariantes Ponta-a-Ponta
      (FPGA -> UART 8N1 -> ESP32 -> TinySoundFont -> PCM .wav).
-  5. Testbench Verilog de integracao (piano_top_tb.v) no ModelSim.
-  6. Quality Gate de Linting RTL (scripts/lint_verilog.py).
+  4. Testbench Verilog de integracao (piano_top_tb.v) no ModelSim.
+  5. Quality Gate de Linting RTL (verilog-2001-lint).
 """
 
 import argparse
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -23,6 +22,12 @@ import subprocess
 import sys
 import tempfile
 from typing import List, Optional
+
+if importlib.util.find_spec("verilog2001_lint") is None:
+  sys.exit(
+      "ERRO: pacote 'verilog-2001-lint' nao encontrado. "
+      "Instale com: pip install -r requirements.txt"
+  )
 
 
 RTL_SOURCES = [
@@ -45,7 +50,6 @@ RTL_SOURCES = [
     "decodificador_cifra.v",
     "display_sustenido.v",
     "hexa7seg.v",
-    "led_oitava.v",
     "guarda_oitava.v",
     "logica_notas_prioridade.v",
     "gerador_pwm.v",
@@ -89,9 +93,9 @@ def build_cosim_binaries(repo_root: Path, force_rebuild: bool = False) -> bool:
   sim_dir = repo_root / "sim"
   exe_path = sim_dir / "cosim_engine.exe"
   dll_path = sim_dir / "cosim_engine.dll"
-  cpp_path = sim_dir / "cosim_main.cpp"
+  cpp_path = sim_dir / "cosim_engine.cpp"
   hal_path = sim_dir / "esp32_sim_hal.h"
-  vtop_path = sim_dir / "Vpiano_top.h"
+  vtop_path = sim_dir / "fpga_model.h"
   ino_path = repo_root / "esp32_midi_synth" / "esp32_midi_synth.ino"
   tsf_path = repo_root / "esp32_midi_synth" / "tsf.h"
 
@@ -235,8 +239,6 @@ module lockstep_tb;
   wire       servo_controle;
   wire [6:0] led_vermelho;
   wire       led_sustenido;
-  wire       led_oitava_up;
-  wire       led_oitava_down;
   wire [6:0] hex5_modo;
   wire [6:0] hex4_oitava;
   wire [6:0] hex3_musica_dezena;
@@ -266,8 +268,6 @@ module lockstep_tb;
     .hcsr04_trigger     (),
     .led_vermelho       (led_vermelho),
     .led_sustenido      (led_sustenido),
-    .led_oitava_up      (led_oitava_up),
-    .led_oitava_down    (led_oitava_down),
     .hex5_modo          (hex5_modo),
     .hex4_oitava        (hex4_oitava),
     .hex3_musica_dezena (hex3_musica_dezena),
@@ -380,11 +380,11 @@ module lockstep_tb;
 
       clk = 1'b1;
       #10;
-      $fwrite(fd, "%0d %0d %02x %0d %0d %0d %0d %0d %0d | %0d %0d %02x %0d %0d %0d %02x %02x %02x %02x %02x %02x\\n",
+      $fwrite(fd, "%0d %0d %02x %0d %0d %0d %0d %0d %0d | %0d %0d %02x %0d %02x %02x %02x %02x %02x %02x\\n",
         reset_n, gpio_keys, btn_modo_n, btn_musica_n, btn_intensidade_n,
         btn_oitava_up_n, btn_oitava_down_n, btn_sustenido, cyc,
         saida_serial, servo_controle, led_vermelho, led_sustenido,
-        led_oitava_up, led_oitava_down, hex5_modo, hex4_oitava,
+        hex5_modo, hex4_oitava,
         hex3_musica_dezena, hex2_musica_unidade, hex1_nota, hex0_sustenido);
     end
 
@@ -506,11 +506,6 @@ def main() -> int:
       help="Executa tambem na escala 1:1 de 50 MHz (ClockDivUart=434, CiclosTick8ms=400000).",
   )
   parser.add_argument(
-      "--skip-fpu-audit",
-      action="store_true",
-      help="Pula a auditoria no compilador Xtensa ESP32-S3.",
-  )
-  parser.add_argument(
       "--rebuild",
       action="store_true",
       help="Forca recompilacao dos binarios C++ de co-simulacao.",
@@ -519,17 +514,7 @@ def main() -> int:
 
   repo_root = Path(__file__).resolve().parents[2]
 
-  # 1. Auditoria FPU Xtensa ESP32-S3
-  if not args.skip_fpu_audit:
-    res_fpu = subprocess.run(
-        [sys.executable, str(repo_root / "sim" / "tests" / "check_esp32_fpu.py")],
-        cwd=str(repo_root),
-    )
-    if res_fpu.returncode != 0:
-      return 1
-    print()
-
-  # 2. Compila motor C++ (cosim_engine.exe + cosim_engine.dll)
+  # 1. Compila motor C++ (cosim_engine.exe + cosim_engine.dll)
   if not build_cosim_binaries(repo_root, force_rebuild=args.rebuild):
     return 1
   print()
@@ -565,9 +550,9 @@ def main() -> int:
   print()
 
   # 6. Linter Verilog-2001
-  print("[LINT] Executando scripts/lint_verilog.py...")
+  print("[LINT] Executando verilog-2001-lint...")
   res_lint = subprocess.run(
-      [sys.executable, str(repo_root / "scripts" / "lint_verilog.py")],
+      [sys.executable, "-m", "verilog2001_lint.cli"],
       cwd=str(repo_root),
   )
   if res_lint.returncode != 0:

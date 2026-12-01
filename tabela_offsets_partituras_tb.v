@@ -6,7 +6,7 @@
 
 module tabela_offsets_partituras_tb;
 
-  localparam AddrWidth     = 14;
+  localparam AddrWidth     = 15;
   localparam WatchdogMaxNs = 10000;
 
   reg  [5:0]           musica_id;
@@ -55,21 +55,15 @@ module tabela_offsets_partituras_tb;
     $display("INICIANDO SIMULACAO: tabela_offsets_partituras_tb");
 
     // Testes de musicas com partituras populadas
-    check_offset(6'd4,  14'd1,    "CLAIR_DE_LUNE_OFFSET");
-    check_offset(6'd6,  14'd799,  "DO_RE_MI_FA_OFFSET");
-    check_offset(6'd18, 14'd807,  "JUMP_UP_SUPER_STAR_OFFSET");
-    check_offset(6'd27, 14'd1355, "NEW_DONK_CITY_OFFSET");
-    check_offset(6'd40, 14'd1813, "WII_SPORTS_OFFSET");
+    check_offset(6'd7,  15'd2580,  "CLAIR_DE_LUNE_OFFSET");
+    check_offset(6'd12, 15'd5278,  "DO_RE_MI_FA_OFFSET");
+    check_offset(6'd25, 15'd9836,  "JUMP_UP_SUPER_STAR_OFFSET");
+    check_offset(6'd35, 15'd12607, "NEW_DONK_CITY_OFFSET");
+    check_offset(6'd50, 15'd17383, "WII_SPORTS_OFFSET");
 
-    // Testes de slots vazios (sem partitura baixada)
-    check_offset(6'd0,  14'd0,    "AXEL_F_SLOT_VAZIO");
-    check_offset(6'd1,  14'd0,    "BAD_ROMANCE_SLOT_VAZIO");
-    check_offset(6'd5,  14'd0,    "CLOCKS_SLOT_VAZIO");
-    check_offset(6'd41, 14'd0,    "ZELDA_SLOT_VAZIO");
-
-    // Testes de slot 42 (RAM do usuario) e indices fora da faixa
-    check_offset(6'd42, 14'd0,    "RAM_SLOT_42_OFFSET_ZERO");
-    check_offset(6'd63, 14'd0,    "FORA_DE_LIMITES_OFFSET_ZERO");
+    // Testes de slot 53 (RAM do usuario) e indices fora da faixa
+    check_offset(6'd53, 15'd0,     "RAM_SLOT_53_OFFSET_ZERO");
+    check_offset(6'd63, 15'd0,     "FORA_DE_LIMITES_OFFSET_ZERO");
 
     #10;
     $display("--------------------------------------------------");

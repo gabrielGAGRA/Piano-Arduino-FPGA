@@ -341,7 +341,7 @@ module piano_top_tb;
       t_tick    = CiclosTick8ms * ClkPeriodNs;
       setup();
 
-      for (idx = 0; idx < 42; idx = idx + 1) begin
+      for (idx = 0; idx < 53; idx = idx + 1) begin
         press_btn_musica();
       end
 
@@ -432,7 +432,7 @@ module piano_top_tb;
       tests_run = tests_run + 1;
       setup();
 
-      for (idx = 0; idx < 4; idx = idx + 1) begin
+      for (idx = 0; idx < 7; idx = idx + 1) begin
         press_btn_musica();
       end
 
@@ -442,10 +442,10 @@ module piano_top_tb;
 
       fork
         begin
-          receive_and_verify_midi_packet({8'h90, 8'd67, 8'd53}, "CLAIR_DE_LUNE_N0_ON");
-          receive_and_verify_midi_packet({8'h80, 8'd67, 8'd0},  "CLAIR_DE_LUNE_N0_OFF");
-          receive_and_verify_midi_packet({8'h90, 8'd79, 8'd67}, "CLAIR_DE_LUNE_N1_ON");
-          receive_and_verify_midi_packet({8'h80, 8'd79, 8'd0},  "CLAIR_DE_LUNE_N1_OFF");
+          receive_and_verify_midi_packet({8'h90, 8'd64, 8'd41}, "CLAIR_DE_LUNE_N0_ON");
+          receive_and_verify_midi_packet({8'h80, 8'd64, 8'd0},  "CLAIR_DE_LUNE_N0_OFF");
+          receive_and_verify_midi_packet({8'h90, 8'd64, 8'd50}, "CLAIR_DE_LUNE_N1_ON");
+          receive_and_verify_midi_packet({8'h80, 8'd64, 8'd0},  "CLAIR_DE_LUNE_N1_OFF");
         end
         begin
           @(negedge clk);
@@ -508,7 +508,7 @@ module piano_top_tb;
       setup();
 
       // Seleciona Musica 6: Do_Re_Mi_Fa (offset 799 na ROM: Do, Re, Mi, Fa, Sol, La, Si)
-      for (m_idx = 0; m_idx < 6; m_idx = m_idx + 1) begin
+      for (m_idx = 0; m_idx < 12; m_idx = m_idx + 1) begin
         press_btn_musica();
       end
 
@@ -590,8 +590,8 @@ module piano_top_tb;
       join
 
       if ({d0, d1, d2, d3, d4, d5, d6} !==
-          {8'hAA, 8'hD1, 8'h06, 8'd7, 8'd1, 8'd46, 8'h0D}) begin
-        $display("[FAIL] %0t ns | DASH_RUSH: exp AAD10607012E0D, got %02h%02h%02h%02h%02h%02h%02h",
+          {8'hAA, 8'hD1, 8'h0C, 8'd7, 8'd1, 8'd46, 8'h13}) begin
+        $display("[FAIL] %0t ns | DASH_RUSH: exp AAD10C07012E13, got %02h%02h%02h%02h%02h%02h%02h",
           $time, d0, d1, d2, d3, d4, d5, d6);
         errors = errors + 1;
       end
@@ -642,8 +642,8 @@ module piano_top_tb;
       join
 
       if ({d0, d1, d2, d3, d4, d5, d6} !==
-          {8'hAA, 8'hD1, 8'h06, 8'd7, 8'd0, 8'd100, 8'h42}) begin
-        $display("[FAIL] %0t ns | DASH_100: exp AAD10607006442, got %02h%02h%02h%02h%02h%02h%02h",
+          {8'hAA, 8'hD1, 8'h0C, 8'd7, 8'd0, 8'd100, 8'h48}) begin
+        $display("[FAIL] %0t ns | DASH_100: exp AAD10C07006448, got %02h%02h%02h%02h%02h%02h%02h",
           $time, d0, d1, d2, d3, d4, d5, d6);
         errors = errors + 1;
       end
@@ -788,7 +788,7 @@ module piano_top_tb;
       // =======================================================================
       // Etapa 2: Modo 1 Aprendizado + Metronomo Servo + Audio MIDI + Dashboard
       // =======================================================================
-      for (m_idx = 0; m_idx < 6; m_idx = m_idx + 1) begin
+      for (m_idx = 0; m_idx < 12; m_idx = m_idx + 1) begin
         press_btn_musica();
       end
 
@@ -870,8 +870,8 @@ module piano_top_tb;
       join
 
       if ({d0, d1, d2, d3, d4, d5, d6} !==
-          {8'hAA, 8'hD1, 8'h06, 8'd7, 8'd1, 8'd46, 8'h0D}) begin
-        $display("[FAIL] %0t ns | S4_RUSH: exp AAD10607012E0D, got %02h%02h%02h%02h%02h%02h%02h",
+          {8'hAA, 8'hD1, 8'h0C, 8'd7, 8'd1, 8'd46, 8'h13}) begin
+        $display("[FAIL] %0t ns | S4_RUSH: exp AAD10C07012E13, got %02h%02h%02h%02h%02h%02h%02h",
           $time, d0, d1, d2, d3, d4, d5, d6);
         errors = errors + 1;
       end
@@ -921,16 +921,16 @@ module piano_top_tb;
       join
 
       if ({d0, d1, d2, d3, d4, d5, d6} !==
-          {8'hAA, 8'hD1, 8'h06, 8'd7, 8'd0, 8'd100, 8'h42}) begin
-        $display("[FAIL] %0t ns | S4_100: exp AAD10607006442, got %02h%02h%02h%02h%02h%02h%02h",
+          {8'hAA, 8'hD1, 8'h0C, 8'd7, 8'd0, 8'd100, 8'h48}) begin
+        $display("[FAIL] %0t ns | S4_100: exp AAD10C07006448, got %02h%02h%02h%02h%02h%02h%02h",
           $time, d0, d1, d2, d3, d4, d5, d6);
         errors = errors + 1;
       end
 
       // =======================================================================
-      // Etapa 3: Modo 2 Gravacao em RAM M10K
+      // Etapa 3: Modo 2 Gravacao em RAM M10K (12 + 41 = 53 = RAM)
       // =======================================================================
-      for (m_idx = 0; m_idx < 36; m_idx = m_idx + 1) begin
+      for (m_idx = 0; m_idx < 41; m_idx = m_idx + 1) begin
         press_btn_musica();
       end
 
@@ -1015,7 +1015,7 @@ module piano_top_tb;
       tests_run = tests_run + 1;
       setup();
 
-      for (idx = 0; idx < 42; idx = idx + 1) begin
+      for (idx = 0; idx < 53; idx = idx + 1) begin
         press_btn_musica();
       end
 
@@ -1260,7 +1260,7 @@ module piano_top_tb;
       check_vol_hex(7'h79, 7'h40, 7'h40, 7'h0C, "VOL_HEX_100P");
 
       // 2. Testa 25% e 0% (mudo) no Modo Demonstracao (Modo 3)
-      for (idx = 0; idx < 42; idx = idx + 1) begin
+      for (idx = 0; idx < 53; idx = idx + 1) begin
         press_btn_musica();
       end
       press_btn_modo();
@@ -1325,7 +1325,7 @@ module piano_top_tb;
       tests_run = tests_run + 1;
       setup();
 
-      for (idx = 0; idx < 42; idx = idx + 1) begin
+      for (idx = 0; idx < 53; idx = idx + 1) begin
         press_btn_musica();
       end
       press_btn_modo();

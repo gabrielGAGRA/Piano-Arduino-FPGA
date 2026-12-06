@@ -729,7 +729,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
   };
 
   auto select_song = [&](uint8_t target_song) {
-    for (int tries = 0; tries < 54 && fpga->debug_sel_musica() != target_song; ++tries)
+    for (int tries = 0; tries < 55 && fpga->debug_sel_musica() != target_song; ++tries)
     {
       PressControlBtn(fpga->btn_musica_n);
     }
@@ -1143,8 +1143,8 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
 
   set_mode(2U); // Modo 1 -> Modo 2 (Gravacao)
   check(fpga->debug_modo_ativo() == 2U, "GRAV_ENTER", "Nao entrou no Modo 2");
-  check(fpga->debug_sel_musica() == 53U, "GRAV_SEL_53",
-        "Modo 2 nao selecionou slot 53");
+  check(fpga->debug_sel_musica() == 54U, "GRAV_SEL_54",
+        "Modo 2 nao selecionou slot 54");
 
   // Espera 8 ticks ANTES da 1a nota: NAO deve ser gravado como pausa
   StepCycles(8ULL * tick_8ms);
@@ -1189,7 +1189,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
 
   // Reproduz no Modo 3 (Demo slot 42) e mede duracoes e pausas reais em ciclos MIDI
   set_mode(3U);
-  select_song(53U);
+  select_song(54U);
   WaitUartAndAudioIdle(2);
   size_t log_before_timing_demo = g_ctx.midi_log.size();
   fpga->gpio_keys = 0x01U;
@@ -1256,7 +1256,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
 
   // Verifica que playback Demo partindo de 1022 reproduz Sol4 (67) e encerra ao atingir 1023
   set_mode(3U);
-  select_song(53U);
+  select_song(54U);
   WaitUartAndAudioIdle(2);
   {
     size_t log_before_cap_demo = g_ctx.midi_log.size();
@@ -1325,7 +1325,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
 
   // Reproduz no Modo 3 e confirma todas as 5 notas sequenciais sem sobreposicao
   set_mode(3U);
-  select_song(53U);
+  select_song(54U);
   WaitUartAndAudioIdle(2);
   size_t log_before_legato = g_ctx.midi_log.size();
   uint32_t overlaps_before_legato = g_ctx.overlap_violations;
@@ -1378,7 +1378,7 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
 
   // Toca a musica gravada no Modo 1 (Aprendizado) ate o fim e auto-reinicio
   set_mode(1U);
-  select_song(53U);
+  select_song(54U);
   auto play_2note_ram_in_modo1 = [&](const char *tag) {
     uint32_t sc_before = fpga->debug_score_count();
     check(fpga->debug_endereco_ram() == 0U && fpga->hex1_nota == 0x46U, tag,
@@ -1418,8 +1418,8 @@ static int RunAutomatedSuite(bool full_50mhz, const char *wav_out_path,
   play_2note_ram_in_modo1("PERSIST_MODO1_PASS2");
 
   set_mode(3U);
-  check(fpga->debug_sel_musica() == 53U, "PERSIST_MODO3_SEL53",
-        "Slot 53 nao permaneceu selecionado");
+  check(fpga->debug_sel_musica() == 54U, "PERSIST_MODO3_SEL54",
+        "Slot 54 nao permaneceu selecionado");
   WaitUartAndAudioIdle(2);
   size_t log_persist_demo = g_ctx.midi_log.size();
   fpga->gpio_keys = 0x01U;

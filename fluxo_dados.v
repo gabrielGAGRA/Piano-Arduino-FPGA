@@ -232,10 +232,10 @@ module fluxo_dados #(
   assign out_volume = estado_vol_reg;
   assign mostra_vol = (timer_display_vol_reg > 26'd0);
 
-  // Seletor de musica (0..52 ROM em ordem alfabetica; 53 = gravacao em RAM)
+  // Seletor de musica (0..53 ROM em ordem alfabetica; 54 = gravacao em RAM)
   wire [5:0] s_sel_musica;
   contador_m #(
-    .Modulo(54),
+    .Modulo(55),
     .Width (6)
   ) contador_m_musica (
     .clk  (clk),
@@ -247,7 +247,7 @@ module fluxo_dados #(
     .q    (s_sel_musica)
   );
 
-  wire [5:0] mux_sel = (modo_ativo == 2'd2) ? 6'd53 : s_sel_musica;
+  wire [5:0] mux_sel = (modo_ativo == 2'd2) ? 6'd54 : s_sel_musica;
   assign out_sel_musica = mux_sel;
   assign db_botoes      = s_botoes_db;
 
@@ -511,7 +511,7 @@ module fluxo_dados #(
     .data_out(d_ram39)
   );
 
-  wire [29:0] s_dado_ram = (mux_sel == 6'd53) ? d_ram39 : d_rom_partituras;
+  wire [29:0] s_dado_ram = (mux_sel == 6'd54) ? d_ram39 : d_rom_partituras;
 
   // Controle de fim da gravacao na RAM
   always @(posedge clk or posedge arst) begin
@@ -525,7 +525,7 @@ module fluxo_dados #(
   end
 
   wire [29:0] s_dado_ram_final =
-    ((mux_sel == 6'd53) && (!grav_tem_dados_reg || (s_endereco_ram > ultimo_end_gravado_reg))) ?
+    ((mux_sel == 6'd54) && (!grav_tem_dados_reg || (s_endereco_ram > ultimo_end_gravado_reg))) ?
     30'd0 : s_dado_ram;
 
   wire [6:0] s_nota_midi_rom = s_dado_ram_final[6:0];
@@ -735,12 +735,13 @@ module fluxo_dados #(
       6'd44:   t_passo_metronomo_reg = 32'd5102040; // 84 bpm (Take_On_Me)
       6'd45:   t_passo_metronomo_reg = 32'd4285714; // 100 bpm (Thomas)
       6'd46:   t_passo_metronomo_reg = 32'd4285714; // 100 bpm (Thunderstruck)
-      6'd47:   t_passo_metronomo_reg = 32'd3571428; // 120 bpm (Undertale_Megalovania)
-      6'd48:   t_passo_metronomo_reg = 32'd2645502; // 162 bpm (We_Are_Number_One)
-      6'd49:   t_passo_metronomo_reg = 32'd3296703; // 130 bpm (When_Love_Takes_Over)
-      6'd50:   t_passo_metronomo_reg = 32'd3571428; // 120 bpm (Wii_Sports)
-      6'd51:   t_passo_metronomo_reg = 32'd4285714; // 100 bpm (YMCA)
-      6'd52:   t_passo_metronomo_reg = 32'd3061224; // 140 bpm (Zelda_Lost_Woods)
+      6'd47:   t_passo_metronomo_reg = 32'd2551020; // 168 bpm (Traitors_Requiem)
+      6'd48:   t_passo_metronomo_reg = 32'd3571428; // 120 bpm (Undertale_Megalovania)
+      6'd49:   t_passo_metronomo_reg = 32'd2645502; // 162 bpm (We_Are_Number_One)
+      6'd50:   t_passo_metronomo_reg = 32'd3296703; // 130 bpm (When_Love_Takes_Over)
+      6'd51:   t_passo_metronomo_reg = 32'd3571428; // 120 bpm (Wii_Sports)
+      6'd52:   t_passo_metronomo_reg = 32'd4285714; // 100 bpm (YMCA)
+      6'd53:   t_passo_metronomo_reg = 32'd3061224; // 140 bpm (Zelda_Lost_Woods)
       default: t_passo_metronomo_reg = 32'd4285714;
     endcase
   end

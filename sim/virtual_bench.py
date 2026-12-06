@@ -83,6 +83,7 @@ _BASE_SONG_NAMES = sorted(
         "Take_On_Me",
         "Thomas",
         "Thunderstruck",
+        "Traitors_Requiem",
         "Undertale_Megalovania",
         "We_Are_Number_One",
         "When_Love_Takes_Over",

@@ -1,9 +1,11 @@
 local/
 
-transcript
-
-*.vpp
+.venv/
 
 **/__pycache__/
 *.py[cod]
-.venv/
+transcript
+
+*.vpp
+*.dll
+*.exe

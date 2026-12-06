@@ -57,12 +57,13 @@ module tabela_offsets_partituras_tb;
     // Testes de musicas com partituras populadas
     check_offset(6'd7,  15'd2580,  "CLAIR_DE_LUNE_OFFSET");
     check_offset(6'd12, 15'd5278,  "DO_RE_MI_FA_OFFSET");
-    check_offset(6'd25, 15'd9836,  "JUMP_UP_SUPER_STAR_OFFSET");
-    check_offset(6'd35, 15'd12607, "NEW_DONK_CITY_OFFSET");
-    check_offset(6'd50, 15'd17383, "WII_SPORTS_OFFSET");
+    check_offset(6'd25, 15'd10450, "JUMP_UP_SUPER_STAR_OFFSET");
+    check_offset(6'd35, 15'd13221, "NEW_DONK_CITY_OFFSET");
+    check_offset(6'd47, 15'd16470, "TRAITORS_REQUIEM_OFFSET");
+    check_offset(6'd51, 15'd18294, "WII_SPORTS_OFFSET");
 
-    // Testes de slot 53 (RAM do usuario) e indices fora da faixa
-    check_offset(6'd53, 15'd0,     "RAM_SLOT_53_OFFSET_ZERO");
+    // Testes de slot 54 (RAM do usuario) e indices fora da faixa
+    check_offset(6'd54, 15'd0,     "RAM_SLOT_54_OFFSET_ZERO");
     check_offset(6'd63, 15'd0,     "FORA_DE_LIMITES_OFFSET_ZERO");
 
     #10;

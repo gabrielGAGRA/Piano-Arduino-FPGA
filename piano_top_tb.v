@@ -337,7 +337,7 @@ module piano_top_tb;
       t_tick    = CiclosTick8ms * ClkPeriodNs;
       setup();
 
-      for (idx = 0; idx < 53; idx = idx + 1) begin
+      for (idx = 0; idx < 54; idx = idx + 1) begin
         press_btn_musica();
       end
 
@@ -924,7 +924,7 @@ module piano_top_tb;
       end
 
       // =======================================================================
-      // Etapa 3: Modo 2 Gravacao em RAM M10K (12 + 41 = 53 = RAM)
+      // Etapa 3: Modo 2 Gravacao em RAM M10K (12 + 42 = 54 = RAM)
       // =======================================================================
       for (m_idx = 0; m_idx < 41; m_idx = m_idx + 1) begin
         press_btn_musica();
@@ -1011,7 +1011,7 @@ module piano_top_tb;
       tests_run = tests_run + 1;
       setup();
 
-      for (idx = 0; idx < 53; idx = idx + 1) begin
+      for (idx = 0; idx < 54; idx = idx + 1) begin
         press_btn_musica();
       end
 
@@ -1256,7 +1256,7 @@ module piano_top_tb;
       check_vol_hex(7'h79, 7'h40, 7'h40, 7'h0C, "VOL_HEX_100P");
 
       // 2. Testa 25% e 0% (mudo) no Modo Demonstracao (Modo 3)
-      for (idx = 0; idx < 53; idx = idx + 1) begin
+      for (idx = 0; idx < 54; idx = idx + 1) begin
         press_btn_musica();
       end
       press_btn_modo();
@@ -1321,7 +1321,7 @@ module piano_top_tb;
       tests_run = tests_run + 1;
       setup();
 
-      for (idx = 0; idx < 53; idx = idx + 1) begin
+      for (idx = 0; idx < 54; idx = idx + 1) begin
         press_btn_musica();
       end
       press_btn_modo();

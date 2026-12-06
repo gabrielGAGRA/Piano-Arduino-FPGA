@@ -60,6 +60,7 @@ NOMES_MUSICAS = [
     "Take On Me",
     "Thomas",
     "Thunderstruck",
+    "Traitors Requiem",
     "Undertale (Megalovania)",
     "We Are Number One",
     "When Love Takes Over",

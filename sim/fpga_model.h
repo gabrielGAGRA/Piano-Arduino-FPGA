@@ -736,16 +736,16 @@ private:
 
   static uint32_t lookupMetronomeStep(uint8_t sel_musica)
   {
-    static const uint32_t kSteps[53] = {
+    static const uint32_t kSteps[54] = {
         4285714, 4285714, 3105590, 4285714, 3601440, 3663003, 2801120,
         5639097, 2477291, 4285714, 4285714, 4285714, 4285714, 4285714,
         4285714, 4464285, 3484320, 3174603, 5870841, 4511278, 5791505,
         3631961, 4285714, 4160887, 4285714, 2111189, 4373177, 4285714,
         1635768, 4285714, 5791505, 1948051, 3061224, 4285714, 3792667,
         3631961, 3896103, 3694581, 4285714, 3726708, 3061224, 4285714,
-        4285714, 3428571, 5102040, 4285714, 4285714, 3571428, 2645502,
-        3296703, 3571428, 4285714, 3061224};
-    if (sel_musica < 53)
+        4285714, 3428571, 5102040, 4285714, 4285714, 2551020, 3571428,
+        2645502, 3296703, 3571428, 4285714, 3061224};
+    if (sel_musica < 54)
     {
       return kSteps[sel_musica];
     }
@@ -838,7 +838,7 @@ private:
             ? 1U
             : 0U;
 
-    w_out_sel_musica_ = (w_fsm_modo_ativo_ == 2) ? 53U : r_sel_musica_;
+    w_out_sel_musica_ = (w_fsm_modo_ativo_ == 2) ? 54U : r_sel_musica_;
     w_tem_nota_ = (db_notas_.out != 0U) ? 1U : 0U;
 
     uint16_t offset_base = lookupRomOffset(w_out_sel_musica_);
@@ -851,9 +851,9 @@ private:
         (static_cast<uint32_t>(r_nota_grav_) & 0x7FU);
 
     uint32_t s_dado_ram =
-        (w_out_sel_musica_ == 53U) ? r_ram_dout_ : r_rom_dout_;
+        (w_out_sel_musica_ == 54U) ? r_ram_dout_ : r_rom_dout_;
     uint32_t s_dado_ram_final =
-        ((w_out_sel_musica_ == 53U) &&
+        ((w_out_sel_musica_ == 54U) &&
          (!r_grav_tem_dados_ || (r_endereco_ram_ > r_ultimo_end_gravado_)))
             ? 0U
             : s_dado_ram;
@@ -1368,11 +1368,11 @@ private:
       next_combo_ativo = 0U;
     }
 
-    // Step contador_m_musica (Modulo 54)
+    // Step contador_m_musica (Modulo 55)
     uint8_t next_sel_musica = r_sel_musica_;
     if (pulse_musica)
     {
-      next_sel_musica = (r_sel_musica_ == 53U) ? 0U : (r_sel_musica_ + 1U);
+      next_sel_musica = (r_sel_musica_ == 54U) ? 0U : (r_sel_musica_ + 1U);
     }
 
     // Step guarda_oitava

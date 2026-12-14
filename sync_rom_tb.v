@@ -78,32 +78,31 @@ module sync_rom_tb;
     address = {AddrWidth{1'b0}};
     repeat (2) @(posedge clk);
 
-    // Teste 1: Endereco 0 deve ser sentinela nulo (30'h0)
-    read_and_verify(14'd0, 30'h0, 1'b1, "ADDR_0_SENTINELA_ZERO");
+    // Teste 1: Endereco 0 (Primeira nota de Africa) deve ser nota valida (0x09c516c5)
+    read_and_verify(14'd0, 30'h09c516c5, 1'b1, "ADDR_0_AFRICA_PRIMEIRA_NOTA");
 
-    // Teste 2: Endereco 1 (Primeira nota de Clair de Lune) deve ser nota valida
-    read_and_verify(14'd1, 30'h0, 1'b0, "CLAIR_DE_LUNE_PRIMEIRA_NOTA");
+    // Teste 2: Endereco 2564 (Primeira nota de Clair de Lune) deve ser nota valida
+    read_and_verify(14'd2564, 30'h0, 1'b0, "CLAIR_DE_LUNE_PRIMEIRA_NOTA");
 
-    // Teste 3: Endereco 798 (Sentinela ao final de Clair de Lune)
-    read_and_verify(14'd798, 30'h0, 1'b1, "CLAIR_DE_LUNE_SENTINELA_ZERO");
+    // Teste 3: Endereco 3587 (Sentinela ao final de Clair de Lune)
+    read_and_verify(14'd3587, 30'h0, 1'b1, "CLAIR_DE_LUNE_SENTINELA_ZERO");
 
-    // Teste 4: Endereco 799 (Primeira nota de Do Re Mi Fa) - Nota MIDI 60 (Do)
-    // pausa=5, dur=40, vel=100, note=60 -> 0x014a323c
-    read_and_verify(14'd799, 30'h0, 1'b0, "DO_RE_MI_FA_PRIMEIRA_NOTA");
+    // Teste 4: Endereco 5470 (Primeira nota de Do Re Mi Fa) - Nota MIDI 60 (Do)
+    read_and_verify(14'd5470, 30'h0, 1'b0, "DO_RE_MI_FA_PRIMEIRA_NOTA");
 
-    // Teste 5: Endereco 805 (Ultima nota da escala Do Re Mi Fa) - Nota MIDI 71
-    read_and_verify(14'd805, 30'h0, 1'b0, "DO_RE_MI_FA_ULTIMA_NOTA");
+    // Teste 5: Endereco 5476 (Ultima nota da escala Do Re Mi Fa) - Nota MIDI 71
+    read_and_verify(14'd5476, 30'h0, 1'b0, "DO_RE_MI_FA_ULTIMA_NOTA");
 
-    // Teste 6: Endereco 806 (Sentinela ao final de Do Re Mi Fa)
-    read_and_verify(14'd806, 30'h0, 1'b1, "DO_RE_MI_FA_SENTINELA_ZERO");
+    // Teste 6: Endereco 5477 (Sentinela ao final de Do Re Mi Fa)
+    read_and_verify(14'd5477, 30'h0, 1'b1, "DO_RE_MI_FA_SENTINELA_ZERO");
 
     // Teste 7: Enderecos das novas musicas populadas na Mega-ROM
-    read_and_verify(14'd807,  30'h0, 1'b0, "JUMP_UP_SUPER_STAR_PRIMEIRA_NOTA");
-    read_and_verify(14'd1355, 30'h0, 1'b0, "NEW_DONK_CITY_PRIMEIRA_NOTA");
-    read_and_verify(14'd1813, 30'h0, 1'b0, "WII_SPORTS_PRIMEIRA_NOTA");
+    read_and_verify(14'd8820,  30'h0, 1'b0, "JUMP_UP_SUPER_STAR_PRIMEIRA_NOTA");
+    read_and_verify(14'd11030, 30'h0, 1'b0, "NEW_DONK_CITY_PRIMEIRA_NOTA");
+    read_and_verify(14'd14835, 30'h0, 1'b0, "WII_SPORTS_PRIMEIRA_NOTA");
 
-    // Teste 8: Endereco alem do conteudo populado (pre-inicializado com zeros)
-    read_and_verify(14'd3000, 30'h0, 1'b1, "ENDERECO_NAO_POPULADO_ZERO");
+    // Teste 8: Ultimo endereco populado da Mega-ROM (sentinela final de Zelda_Lost_Woods)
+    read_and_verify(14'd15551, 30'h0, 1'b1, "ULTIMO_ENDERECO_SENTINELA_ZERO");
 
     #20;
     $display("--------------------------------------------------");

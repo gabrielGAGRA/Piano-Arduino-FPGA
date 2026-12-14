@@ -926,7 +926,7 @@ module piano_top_tb;
       // =======================================================================
       // Etapa 3: Modo 2 Gravacao em RAM M10K (12 + 42 = 54 = RAM)
       // =======================================================================
-      for (m_idx = 0; m_idx < 41; m_idx = m_idx + 1) begin
+      for (m_idx = 0; m_idx < 42; m_idx = m_idx + 1) begin
         press_btn_musica();
       end
 

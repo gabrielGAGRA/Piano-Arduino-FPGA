@@ -63,11 +63,17 @@ def main() -> int:
                 failed.append(tb.stem)
                 continue
             out = proc.stdout + proc.stderr
-            has_fail = any(tok in out for tok in ("[FAIL]", "[FATAL]", "TESTBENCH FAILED"))
+            has_fail = any(
+                tok in out
+                for tok in ("[FAIL]", "[FALHA]", "[FATAL]", "TESTBENCH FAILED", "TESTBENCH FALHOU")
+            )
             if proc.returncode != 0 or has_fail:
                 print(f"[FAIL] {tb.stem}")
                 for line in out.splitlines():
-                    if any(tok in line for tok in ("FAIL", "FATAL", "Error", "RESULT:")):
+                    if any(
+                        tok in line
+                        for tok in ("FAIL", "FALHA", "FALHOU", "FATAL", "Error", "RESULT:", "RESULTADO:")
+                    ):
                         print(f"       {line}")
                 failed.append(tb.stem)
             else:
